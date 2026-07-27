@@ -1,0 +1,14 @@
+{
+  "previousRelease": "v0.1.16-nightly.20261217.108",
+  "upstreamBase": "f3ea8dfc145133bd32e988c01f7900970e4f092f",
+  "highlights": [
+    "**Forks and side chats:** /fork starts a new thread from the last agent reply, and works in side chats.",
+    "**Sidebar:** Projects and threads can also be filtered by environment, next to this fork's multi-project filter.",
+    "**Screen sharing and keys:** Sensitive details can be masked while you share your screen, and pasted API keys are reviewed inline before sending.",
+    "**Faster:** Large database upgrades, message search, long threads, checkpoints and reconnects do less work, and long Claude threads no longer spike memory.",
+    "**Server updates:** Updating every machine no longer waits for the slowest one at each step, long database migrations are no longer cut off at 30 minutes, and an update is refused up front when its backup cannot fit.",
+    "**Machines:** A heavy thread can be moved off an overloaded machine, and threads without a project can move too.",
+    "**Voice:** Cohere Transcribe 2 models are available for local dictation, and unsent recordings survive the daily upload cleanup.",
+    "**Mobile:** Thread groups show and edit their icons and colors, and unsent review comments and file quotes survive a restart on the native client."
+  ]
+}
