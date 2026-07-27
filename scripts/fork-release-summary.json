@@ -1,0 +1,14 @@
+{
+  "previousRelease": "v0.1.13-nightly.20261205.98",
+  "upstreamBase": "4f7fcb929d460cf72818a851c14bd006c5a34b97",
+  "highlights": [
+    "**Thread groups (experimental):** Keep related threads together across projects and machines from Settings → Labs.",
+    "**Boring sidebar on mobile:** Project folders now work in the React Native app too. Hiding working threads and folder snooze remain web and desktop only.",
+    "**Mobile selection:** Select several threads at once to settle, snooze, or triage them, and take a photo straight from the attachment menu.",
+    "**Environments:** Pin favorite environments, rename one once for every device, and stop waiting on machines that are often offline.",
+    "**Getting started:** Install and sign in to Claude Code, Codex, and Antigravity from the Welcome page, or add a provider from the model picker.",
+    "**Read aloud:** Optional speech playback for messages across clients.",
+    "**Keyboard:** Ctrl+Enter sends now; Cmd+Enter sends and moves to the next thread.",
+    "**Speed:** Much smaller sync and streaming traffic, faster thread opening and typing, lighter idle servers, and earlier history prefetched as you scroll."
+  ]
+}

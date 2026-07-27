@@ -80,7 +80,11 @@ describe("DesktopPreReadyPlatform", () => {
 
   it.effect.each([
     { previousEntry: undefined, label: "missing" },
-    { previousEntry: 'Exec="/Applications/deleted-previous.AppImage" %U', label: "stale" },
+    {
+      previousEntry:
+        'Exec=env APPIMAGELAUNCHER_DISABLE=1 "/Applications/deleted-previous.AppImage" %U',
+      label: "stale",
+    },
   ])("prepares a $label Linux desktop entry before startup yields", ({ previousEntry }) => {
     vi.stubEnv("VITE_DEV_SERVER_URL", "");
     getSwitchValueMock.mockReturnValue("");
@@ -125,7 +129,10 @@ describe("DesktopPreReadyPlatform", () => {
         );
         const identity = yield* Effect.promise(() => portalIdentity);
         assert.equal(identity.desktopName, "com.t3tools.T3Code.desktop");
-        assert.include(identity.desktopEntry ?? "", "Exec=/xdg/com.t3tools.T3Code/open-url %U");
+        assert.include(
+          identity.desktopEntry ?? "",
+          "Exec=env APPIMAGELAUNCHER_DISABLE=1 /xdg/com.t3tools.T3Code/open-url %U",
+        );
         assert.include(identity.handler ?? "", "app='/Applications/current.AppImage'");
         assert.include(identity.desktopEntry ?? "", "Name=T3 Code (Beta)");
         assert.include(identity.desktopEntry ?? "", "MimeType=x-scheme-handler/t3code;");
@@ -149,7 +156,12 @@ describe("DesktopPreReadyPlatform", () => {
       vi.stubEnv("VITE_DEV_SERVER_URL", "");
       getSwitchValueMock.mockReturnValue("");
       const entryPath = "/xdg/applications/com.t3tools.T3Code.desktop";
-      const files = new Map([[entryPath, "Exec=/Applications/T3-Code-0.1.8-x86_64.AppImage %U\n"]]);
+      const files = new Map([
+        [
+          entryPath,
+          "Exec=env APPIMAGELAUNCHER_DISABLE=1 /Applications/T3-Code-0.1.8-x86_64.AppImage %U\n",
+        ],
+      ]);
       readFileSyncMock.mockImplementation((path: string) => files.get(path) ?? "{}");
       writeFileSyncMock.mockImplementation((path: string, contents: string | Buffer) => {
         files.set(path, String(contents));
