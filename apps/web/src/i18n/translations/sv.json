@@ -19500,7 +19500,6 @@
   "4d6851557ad60082": "Ej committade ändringar",
   "768b9a26068535b1": "Redigerade spårade filer",
   "80efb3b748eec039": [["counts"], " på alla datorer"],
-  "a075d846d0c9faef": "Mapp där nya worktrees skapas, på valfri enhet, till exempel D:\\worktrees eller ~/worktrees. Befintliga worktrees ligger kvar där de är. Lämna tomt för att använda T3-hemmappen.",
   "d8db23c37e3b4683": "Återställ plats för worktrees till standard",
   "06488e13efb35ebc": "Plats för worktrees",
   "95e2dbc011342486": ["Minska ", ["label"]],
@@ -19608,58 +19607,8 @@
   "a899361f5deb3476": "Alla lokala filer",
   "8c92f29a2b29adb5": "Ej committade ändringar",
   "deb572d6e83f3818": "Redigerade spårade filer",
-  "d359c0e820b71a1f": "Slutpunkt för spårningar",
-  "e3c9ceb7fbf1f7e7": "Slutpunkt för mätvärden",
-  "92331a279d905231": "Slutpunkt för loggar",
-  "a6fb4a7a5e002875": "Angiven av miljön",
-  "f0381bc9a7b934d9": "Angiven av skrivbordsappen",
-  "af08214326726066": "Av",
-  "c27287920a7628e6": ["Ansluten · ", ["ms"], " ms"],
-  "a93110dedc086b1c": ["Avvisad · HTTP ", ["status"]],
-  "1471c1a627424816": "Tidsgränsen överskreds",
   "ae8232a856c7a755": "OpenTelemetry-export",
-  "56658a30ce5e5c0a": "Välj en miljö för att konfigurera dess telemetriexport.",
-  "94c6908fba9b107a": "Sparat. Starta om servern för att tillämpa.",
-  "9025be40db4cc87f": [
-    "Den här anslutningen saknar behörighet att ändra inställningar på ",
-    ["environment"],
-    "."
-  ],
-  "cf24fc99165c6b36": "Ange en HTTP- eller HTTPS-slutpunkt, eller lämna tomt för att inaktivera export.",
-  "87fb0a5eaba4f3c3": ["Körs: ", ["url"]],
-  "e5de18ea241cee1e": "Körning: inaktiverad",
-  "6d0831556a517821": "Skicka spårningar, mätvärden och loggar till en OTLP HTTP-mottagare. Starta om servern för att tillämpa. Miljövariabler åsidosätter de här inställningarna.",
   "f7c3ae7a79ede728": "Testa",
-  "32714b603fb8d007": [
-    "Körs: ",
-    {
-      "i": 1,
-      "v": "v"
-    },
-    " från",
-    " ",
-    {
-      "t": "code",
-      "i": 2,
-      "c": {
-        "i": 3,
-        "v": "v"
-      }
-    }
-  ],
-  "8fb3727695864f33": [
-    "Körning: inaktiverad från",
-    " ",
-    {
-      "t": "code",
-      "i": 1,
-      "c": {
-        "i": 2,
-        "v": "v"
-      }
-    }
-  ],
-  "97585565390197f6": "Kasta",
   "9d751177d2dfe094": "Anslut",
   "1be0173cb31a7f78": "Använd den",
   "55691ca2a2110600": "Trådtitlar och annan genererad text",
@@ -22091,5 +22040,28 @@
   "9ed416604a3e6a5f": "Konversationen följer med tråden. Filerna ligger kvar i den nuvarande mappen.",
   "6837963e9a802a65": "Nuvarande mapp",
   "cf13d3cec58613fb": "Inget projekt",
-  "dbdefddd97dbdbac": "Flytta tråd"
+  "dbdefddd97dbdbac": "Flytta tråd",
+  "f796cf4862ec4631": ["Snooze idle threads (", ["count"], ")"],
+  "5633c96a943466a6": ["Expires: ", ["expiration"]],
+  "521f143fd2d0c1b6": "Never expire this client session",
+  "28c9a603f60e02a1": "The one-time pairing link still expires after five minutes. The paired client stays authorized until you revoke it.",
+  "68db39c0008474d5": "Move running and monitoring threads from project folders into the Working section until they need you. Pinned threads stay pinned.",
+  "a5afdc19fa5fd36f": "Hide working threads in project folders",
+  "6484abd91dd1b106": "Missing: mount the drive or create the folder",
+  "ef1abc084a7b75fa": "Not writable",
+  "5ba42d57ba2ab4fe": "Not an absolute folder on this machine",
+  "7b5811b330fb02db": [["free"], " free · ", ["count"], " active"],
+  "12c6f6b8927e0585": "Folders for new worktrees, one per line. Each goes to the folder with the most free space per active thread. Missing folders are skipped, never created. Empty uses the T3 home folder.",
+  "b75e8d12a244c71a": "Worktree locations",
+  "0e7c2d8a26317d6b": "Utgående telemetri är inte tillgänglig i denna fork. Diagnostiken stannar på dina datorer.",
+  "57e91cba7e43a348": "Never",
+  "8f6554871cb350b5": "boring sidebar hide running monitoring active threads project folders",
+  "60098d108aac9e5c": ["Snooze idle threads in ", ["project"]],
+  "a8aec96667dbe8be": [
+    "Snooze idle threads in ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ]
 }

@@ -1,0 +1,10 @@
+{
+  "previousRelease": "v0.1.13-nightly.20261201.93",
+  "upstreamBase": "0f899d88b555d2d57bb5ef82ecfaab9951cb3239",
+  "highlights": [
+    "**Move threads and recover workspaces:** Move a thread between projects or recover one whose workspace folder is missing.",
+    "**Richer chat and previews:** Cite text from proposed plans, reference other projects as folders, and add arrows and text to image annotations.",
+    "**Faster lists and history:** The server bounds command projection reads and indexes archived-inclusive pull request scans. Clients cache pull request chains and precompute sort timestamps.",
+    "**Web and mobile polish:** Both clients now use General Translation v12. The fork’s project filters, worktree settings, and session controls were carried forward through that migration."
+  ]
+}

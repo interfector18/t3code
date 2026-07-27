@@ -19372,7 +19372,6 @@
   "4d6851557ad60082": "Uncommitted changes",
   "768b9a26068535b1": "Edited tracked files",
   "80efb3b748eec039": [["counts"], " on every machine"],
-  "a075d846d0c9faef": "Folder where new worktrees are created, on any drive, such as D:\\worktrees or ~/worktrees. Existing worktrees stay where they are. Leave empty to use the T3 home folder.",
   "d8db23c37e3b4683": "Reset worktree location to default",
   "06488e13efb35ebc": "Worktree location",
   "95e2dbc011342486": ["Decrease ", ["label"]],
@@ -19473,58 +19472,8 @@
   "a899361f5deb3476": "Any local files",
   "8c92f29a2b29adb5": "Uncommitted changes",
   "deb572d6e83f3818": "Edited tracked files",
-  "d359c0e820b71a1f": "Traces endpoint",
-  "e3c9ceb7fbf1f7e7": "Metrics endpoint",
-  "92331a279d905231": "Logs endpoint",
-  "a6fb4a7a5e002875": "Set by environment",
-  "f0381bc9a7b934d9": "Set by desktop",
-  "af08214326726066": "Off",
-  "c27287920a7628e6": ["Connected · ", ["ms"], " ms"],
-  "a93110dedc086b1c": ["Rejected · HTTP ", ["status"]],
-  "1471c1a627424816": "Timed out",
   "ae8232a856c7a755": "OpenTelemetry export",
-  "56658a30ce5e5c0a": "Choose one environment to configure its telemetry exports.",
-  "94c6908fba9b107a": "Saved. Restart the server to apply.",
-  "9025be40db4cc87f": [
-    "This connection lacks permission to change settings on ",
-    ["environment"],
-    "."
-  ],
-  "cf24fc99165c6b36": "Enter an HTTP or HTTPS endpoint, or leave empty to disable export.",
-  "87fb0a5eaba4f3c3": ["Running: ", ["url"]],
-  "e5de18ea241cee1e": "Running: Disabled",
-  "6d0831556a517821": "Send traces, metrics, and logs to an OTLP HTTP receiver. Restart the server to apply. Environment variables override these settings.",
   "f7c3ae7a79ede728": "Test",
-  "32714b603fb8d007": [
-    "Running: ",
-    {
-      "i": 1,
-      "v": "v"
-    },
-    " from",
-    " ",
-    {
-      "t": "code",
-      "i": 2,
-      "c": {
-        "i": 3,
-        "v": "v"
-      }
-    }
-  ],
-  "8fb3727695864f33": [
-    "Running: Disabled from",
-    " ",
-    {
-      "t": "code",
-      "i": 1,
-      "c": {
-        "i": 2,
-        "v": "v"
-      }
-    }
-  ],
-  "97585565390197f6": "Discard",
   "9d751177d2dfe094": "Connect",
   "1be0173cb31a7f78": "Use it",
   "55691ca2a2110600": "Thread titles and other generated text",
@@ -21937,5 +21886,28 @@
   "9ed416604a3e6a5f": "The conversation stays with the thread. Files stay in their current folder.",
   "6837963e9a802a65": "Current folder",
   "cf13d3cec58613fb": "No project",
-  "dbdefddd97dbdbac": "Move thread"
+  "dbdefddd97dbdbac": "Move thread",
+  "f796cf4862ec4631": ["Snooze idle threads (", ["count"], ")"],
+  "5633c96a943466a6": ["Expires: ", ["expiration"]],
+  "521f143fd2d0c1b6": "Never expire this client session",
+  "28c9a603f60e02a1": "The one-time pairing link still expires after five minutes. The paired client stays authorized until you revoke it.",
+  "68db39c0008474d5": "Move running and monitoring threads from project folders into the Working section until they need you. Pinned threads stay pinned.",
+  "a5afdc19fa5fd36f": "Hide working threads in project folders",
+  "6484abd91dd1b106": "Missing: mount the drive or create the folder",
+  "ef1abc084a7b75fa": "Not writable",
+  "5ba42d57ba2ab4fe": "Not an absolute folder on this machine",
+  "7b5811b330fb02db": [["free"], " free · ", ["count"], " active"],
+  "12c6f6b8927e0585": "Folders for new worktrees, one per line. Each goes to the folder with the most free space per active thread. Missing folders are skipped, never created. Empty uses the T3 home folder.",
+  "b75e8d12a244c71a": "Worktree locations",
+  "0e7c2d8a26317d6b": "Outbound telemetry is unavailable in this fork. Diagnostics stay on your machines.",
+  "57e91cba7e43a348": "Never",
+  "8f6554871cb350b5": "boring sidebar hide running monitoring active threads project folders",
+  "60098d108aac9e5c": ["Snooze idle threads in ", ["project"]],
+  "a8aec96667dbe8be": [
+    "Snooze idle threads in ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ]
 }

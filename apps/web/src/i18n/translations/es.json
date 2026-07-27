@@ -19587,7 +19587,6 @@
   "4d6851557ad60082": "Cambios sin commit",
   "768b9a26068535b1": "Archivos con seguimiento editados",
   "80efb3b748eec039": [["counts"], " en todas las máquinas"],
-  "a075d846d0c9faef": "Carpeta donde se crean los nuevos worktrees, en cualquier unidad, como D:\\worktrees o ~/worktrees. Los worktrees existentes se quedan donde están. Déjalo vacío para usar la carpeta de inicio de T3.",
   "d8db23c37e3b4683": "Restablecer la ubicación de los worktrees al valor predeterminado",
   "06488e13efb35ebc": "Ubicación de los worktrees",
   "95e2dbc011342486": ["Reducir ", ["label"]],
@@ -19695,58 +19694,8 @@
   "a899361f5deb3476": "Cualquier archivo local",
   "8c92f29a2b29adb5": "Cambios sin commit",
   "deb572d6e83f3818": "Archivos con seguimiento editados",
-  "d359c0e820b71a1f": "Endpoint de trazas",
-  "e3c9ceb7fbf1f7e7": "Endpoint de métricas",
-  "92331a279d905231": "Endpoint de registros",
-  "a6fb4a7a5e002875": "Definido por el entorno",
-  "f0381bc9a7b934d9": "Definido por el escritorio",
-  "af08214326726066": "Desactivado",
-  "c27287920a7628e6": ["Conectado · ", ["ms"], " ms"],
-  "a93110dedc086b1c": ["Rechazado · HTTP ", ["status"]],
-  "1471c1a627424816": "Tiempo de espera agotado",
   "ae8232a856c7a755": "Exportación de OpenTelemetry",
-  "56658a30ce5e5c0a": "Elige un entorno para configurar sus exportaciones de telemetría.",
-  "94c6908fba9b107a": "Guardado. Reinicia el servidor para aplicarlo.",
-  "9025be40db4cc87f": [
-    "Esta conexión no tiene permiso para cambiar los ajustes de ",
-    ["environment"],
-    "."
-  ],
-  "cf24fc99165c6b36": "Introduce un endpoint HTTP o HTTPS, o déjalo vacío para desactivar la exportación.",
-  "87fb0a5eaba4f3c3": ["En ejecución: ", ["url"]],
-  "e5de18ea241cee1e": "En ejecución: desactivado",
-  "6d0831556a517821": "Envía trazas, métricas y registros a un receptor OTLP HTTP. Reinicia el servidor para aplicarlo. Las variables de entorno anulan estos ajustes.",
   "f7c3ae7a79ede728": "Probar",
-  "32714b603fb8d007": [
-    "En ejecución: ",
-    {
-      "i": 1,
-      "v": "v"
-    },
-    " desde",
-    " ",
-    {
-      "t": "code",
-      "i": 2,
-      "c": {
-        "i": 3,
-        "v": "v"
-      }
-    }
-  ],
-  "8fb3727695864f33": [
-    "En ejecución: desactivado desde",
-    " ",
-    {
-      "t": "code",
-      "i": 1,
-      "c": {
-        "i": 2,
-        "v": "v"
-      }
-    }
-  ],
-  "97585565390197f6": "Descartar",
   "9d751177d2dfe094": "Conectar",
   "1be0173cb31a7f78": "Usarlo",
   "55691ca2a2110600": "Títulos de hilos y otros textos generados",
@@ -22227,5 +22176,28 @@
   "9ed416604a3e6a5f": "La conversación sigue en el hilo. Los archivos se quedan en su carpeta actual.",
   "6837963e9a802a65": "Carpeta actual",
   "cf13d3cec58613fb": "Sin proyecto",
-  "dbdefddd97dbdbac": "Mover hilo"
+  "dbdefddd97dbdbac": "Mover hilo",
+  "f796cf4862ec4631": ["Snooze idle threads (", ["count"], ")"],
+  "5633c96a943466a6": ["Expires: ", ["expiration"]],
+  "521f143fd2d0c1b6": "Never expire this client session",
+  "28c9a603f60e02a1": "The one-time pairing link still expires after five minutes. The paired client stays authorized until you revoke it.",
+  "68db39c0008474d5": "Move running and monitoring threads from project folders into the Working section until they need you. Pinned threads stay pinned.",
+  "a5afdc19fa5fd36f": "Hide working threads in project folders",
+  "6484abd91dd1b106": "Missing: mount the drive or create the folder",
+  "ef1abc084a7b75fa": "Not writable",
+  "5ba42d57ba2ab4fe": "Not an absolute folder on this machine",
+  "7b5811b330fb02db": [["free"], " free · ", ["count"], " active"],
+  "12c6f6b8927e0585": "Folders for new worktrees, one per line. Each goes to the folder with the most free space per active thread. Missing folders are skipped, never created. Empty uses the T3 home folder.",
+  "b75e8d12a244c71a": "Worktree locations",
+  "0e7c2d8a26317d6b": "La telemetría saliente no está disponible en este fork. Los diagnósticos permanecen en tus equipos.",
+  "57e91cba7e43a348": "Never",
+  "8f6554871cb350b5": "boring sidebar hide running monitoring active threads project folders",
+  "60098d108aac9e5c": ["Snooze idle threads in ", ["project"]],
+  "a8aec96667dbe8be": [
+    "Snooze idle threads in ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ]
 }
