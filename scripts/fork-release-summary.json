@@ -1,0 +1,13 @@
+{
+  "previousRelease": "v0.1.17-nightly.20261223.112",
+  "upstreamBase": "6fbb2164cbec72d3372879de4fce95d3b9c2d734",
+  "highlights": [
+    "**Sharing & access:** Settings → Sharing & access shows who can reach each environment in one table, follows the settings filter, and can change every environment in scope at once.",
+    "**Mobile settings:** Add, configure, update and remove providers, ACP agents, text generators and usage sources from the phone; MCP servers and provider accounts are listed once across environments; pairing links and connected clients are managed from Settings.",
+    "**Agents:** Pull request, issue and review tools answer two to three times faster, and large diffs are saved to a file.",
+    "**Source control:** Bitbucket Data Center is supported.",
+    "**Codex:** OpenAI Sound clips play in Codex threads, and read-aloud gains new voices.",
+    "**CLI:** `t3 thread settle` and `t3 thread unsettle` settle threads from the terminal.",
+    "**Database:** The first start rebuilds the message search text once, which can take several minutes on a large database."
+  ]
+}
