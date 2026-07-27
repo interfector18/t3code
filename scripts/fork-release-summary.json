@@ -1,0 +1,10 @@
+{
+  "previousRelease": "v0.1.13-nightly.20261204.96",
+  "upstreamBase": "78a87e091f955f7d75170bffea10c3ef38b95446",
+  "highlights": [
+    "**Tools settings:** Manage MCP servers in Settings → Tools and import configurations from other agents.",
+    "**Find previous work:** Reopen recent thread searches on web and mobile. Mobile also shares sidebar shelves and row details with the web client.",
+    "**Preview to draft:** Add a file from its preview directly to the draft.",
+    "**Responsiveness:** Mobile startup and resume do less work, Usage loads faster, and clients download less server configuration."
+  ]
+}

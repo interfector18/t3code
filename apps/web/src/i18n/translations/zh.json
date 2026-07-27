@@ -18487,7 +18487,6 @@
   "4d6851557ad60082": "未提交的改动",
   "768b9a26068535b1": "已编辑的跟踪文件",
   "80efb3b748eec039": ["每台机器均为 ", ["counts"]],
-  "a075d846d0c9faef": "新工作树的创建位置，可选择任意磁盘，例如 D:\\worktrees 或 ~/worktrees。现有工作树的位置不变。留空时使用 T3 主目录。",
   "d8db23c37e3b4683": "重置工作树位置为默认值",
   "06488e13efb35ebc": "工作树位置",
   "95e2dbc011342486": ["减少 ", ["label"]],
@@ -18586,54 +18585,8 @@
   "a899361f5deb3476": "任何本地文件",
   "8c92f29a2b29adb5": "未提交的改动",
   "deb572d6e83f3818": "已编辑的跟踪文件",
-  "d359c0e820b71a1f": "Traces 端点",
-  "e3c9ceb7fbf1f7e7": "Metrics 端点",
-  "92331a279d905231": "Logs 端点",
-  "a6fb4a7a5e002875": "由环境设置",
-  "f0381bc9a7b934d9": "由桌面端设置",
-  "af08214326726066": "关闭",
-  "c27287920a7628e6": ["已连接 · ", ["ms"], " 毫秒"],
-  "a93110dedc086b1c": ["已拒绝 · HTTP ", ["status"]],
-  "1471c1a627424816": "已超时",
   "ae8232a856c7a755": "OpenTelemetry 导出",
-  "56658a30ce5e5c0a": "选择一个环境来配置遥测导出。",
-  "94c6908fba9b107a": "已保存。重启服务器后生效。",
-  "9025be40db4cc87f": ["此连接没有权限更改 ", ["environment"], " 的设置。"],
-  "cf24fc99165c6b36": "输入 HTTP 或 HTTPS 端点，留空则停用导出。",
-  "87fb0a5eaba4f3c3": ["运行中：", ["url"]],
-  "e5de18ea241cee1e": "运行：已停用",
-  "6d0831556a517821": "将追踪、指标和日志发送到 OTLP HTTP 接收端。重启服务器后生效。环境变量会覆盖这些设置。",
   "f7c3ae7a79ede728": "测试",
-  "32714b603fb8d007": [
-    "运行中：",
-    {
-      "i": 1,
-      "v": "v"
-    },
-    "，来自",
-    " ",
-    {
-      "t": "code",
-      "i": 2,
-      "c": {
-        "i": 3,
-        "v": "v"
-      }
-    }
-  ],
-  "8fb3727695864f33": [
-    "运行：已停用，来源",
-    " ",
-    {
-      "t": "code",
-      "i": 1,
-      "c": {
-        "i": 2,
-        "v": "v"
-      }
-    }
-  ],
-  "97585565390197f6": "放弃",
   "9d751177d2dfe094": "连接",
   "1be0173cb31a7f78": "使用",
   "55691ca2a2110600": "会话标题和其他生成的文本",
@@ -21196,5 +21149,28 @@
       }
     ]
   ],
-  "4ffc7bec32e0b867": ["导航项：已启用 ", ["enabled"], "/", ["total"], " 项"]
+  "4ffc7bec32e0b867": ["导航项：已启用 ", ["enabled"], "/", ["total"], " 项"],
+  "57e91cba7e43a348": "Never",
+  "a8aec96667dbe8be": [
+    "Snooze idle threads in ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
+  "8f6554871cb350b5": "boring sidebar hide running monitoring active threads project folders",
+  "5633c96a943466a6": ["Expires: ", ["expiration"]],
+  "521f143fd2d0c1b6": "Never expire this client session",
+  "12c6f6b8927e0585": "Folders for new worktrees, one per line. Each goes to the folder with the most free space per active thread. Missing folders are skipped, never created. Empty uses the T3 home folder.",
+  "b75e8d12a244c71a": "Worktree locations",
+  "60098d108aac9e5c": ["Snooze idle threads in ", ["project"]],
+  "0e7c2d8a26317d6b": "此分支不提供对外遥测。诊断数据保留在你的设备上。",
+  "f796cf4862ec4631": ["Snooze idle threads (", ["count"], ")"],
+  "5ba42d57ba2ab4fe": "Not an absolute folder on this machine",
+  "6484abd91dd1b106": "Missing: mount the drive or create the folder",
+  "ef1abc084a7b75fa": "Not writable",
+  "a5afdc19fa5fd36f": "Hide working threads in project folders",
+  "7b5811b330fb02db": [["free"], " free · ", ["count"], " active"],
+  "28c9a603f60e02a1": "The one-time pairing link still expires after five minutes. The paired client stays authorized until you revoke it.",
+  "68db39c0008474d5": "Move running and monitoring threads from project folders into the Working section until they need you. Pinned threads stay pinned."
 }

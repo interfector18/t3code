@@ -19817,7 +19817,6 @@
   "4d6851557ad60082": "Alterações sem commit",
   "768b9a26068535b1": "Arquivos rastreados editados",
   "80efb3b748eec039": [["counts"], " em todas as máquinas"],
-  "a075d846d0c9faef": "Pasta onde os novos worktrees são criados, em qualquer unidade, como D:\\worktrees ou ~/worktrees. Os worktrees existentes ficam onde estão. Deixe vazio para usar a pasta T3 home.",
   "d8db23c37e3b4683": "Redefinir o local dos worktrees para o padrão",
   "06488e13efb35ebc": "Local dos worktrees",
   "95e2dbc011342486": ["Diminuir ", ["label"]],
@@ -19925,58 +19924,8 @@
   "a899361f5deb3476": "Quaisquer arquivos locais",
   "8c92f29a2b29adb5": "Alterações sem commit",
   "deb572d6e83f3818": "Arquivos rastreados editados",
-  "d359c0e820b71a1f": "Endpoint de traces",
-  "e3c9ceb7fbf1f7e7": "Endpoint de métricas",
-  "92331a279d905231": "Endpoint de logs",
-  "a6fb4a7a5e002875": "Definido pelo ambiente",
-  "f0381bc9a7b934d9": "Definido pelo desktop",
-  "af08214326726066": "Desativado",
-  "c27287920a7628e6": ["Conectado · ", ["ms"], " ms"],
-  "a93110dedc086b1c": ["Rejeitado · HTTP ", ["status"]],
-  "1471c1a627424816": "Tempo esgotado",
   "ae8232a856c7a755": "Exportação OpenTelemetry",
-  "56658a30ce5e5c0a": "Escolha um ambiente para configurar as exportações de telemetria dele.",
-  "94c6908fba9b107a": "Salvo. Reinicie o servidor para aplicar.",
-  "9025be40db4cc87f": [
-    "Esta conexão não tem permissão para alterar configurações em ",
-    ["environment"],
-    "."
-  ],
-  "cf24fc99165c6b36": "Informe um endpoint HTTP ou HTTPS ou deixe vazio para desativar a exportação.",
-  "87fb0a5eaba4f3c3": ["Em execução: ", ["url"]],
-  "e5de18ea241cee1e": "Em execução: desativado",
-  "6d0831556a517821": "Envia traces, métricas e logs a um receptor OTLP HTTP. Reinicie o servidor para aplicar. Variáveis de ambiente substituem estas configurações.",
   "f7c3ae7a79ede728": "Testar",
-  "32714b603fb8d007": [
-    "Em execução: ",
-    {
-      "i": 1,
-      "v": "v"
-    },
-    " de",
-    " ",
-    {
-      "t": "code",
-      "i": 2,
-      "c": {
-        "i": 3,
-        "v": "v"
-      }
-    }
-  ],
-  "8fb3727695864f33": [
-    "Em execução: desativado por",
-    " ",
-    {
-      "t": "code",
-      "i": 1,
-      "c": {
-        "i": 2,
-        "v": "v"
-      }
-    }
-  ],
-  "97585565390197f6": "Descartar",
   "9d751177d2dfe094": "Conectar",
   "1be0173cb31a7f78": "Usar",
   "55691ca2a2110600": "Títulos de threads e outros textos gerados",
@@ -22746,5 +22695,28 @@
       }
     ]
   ],
-  "4ffc7bec32e0b867": ["Itens de navegação: ", ["enabled"], " de ", ["total"], " ativados"]
+  "4ffc7bec32e0b867": ["Itens de navegação: ", ["enabled"], " de ", ["total"], " ativados"],
+  "57e91cba7e43a348": "Never",
+  "a8aec96667dbe8be": [
+    "Snooze idle threads in ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
+  "8f6554871cb350b5": "boring sidebar hide running monitoring active threads project folders",
+  "5633c96a943466a6": ["Expires: ", ["expiration"]],
+  "521f143fd2d0c1b6": "Never expire this client session",
+  "12c6f6b8927e0585": "Folders for new worktrees, one per line. Each goes to the folder with the most free space per active thread. Missing folders are skipped, never created. Empty uses the T3 home folder.",
+  "b75e8d12a244c71a": "Worktree locations",
+  "60098d108aac9e5c": ["Snooze idle threads in ", ["project"]],
+  "0e7c2d8a26317d6b": "A telemetria de saída não está disponível neste fork. Os diagnósticos permanecem nas suas máquinas.",
+  "f796cf4862ec4631": ["Snooze idle threads (", ["count"], ")"],
+  "5ba42d57ba2ab4fe": "Not an absolute folder on this machine",
+  "6484abd91dd1b106": "Missing: mount the drive or create the folder",
+  "ef1abc084a7b75fa": "Not writable",
+  "a5afdc19fa5fd36f": "Hide working threads in project folders",
+  "7b5811b330fb02db": [["free"], " free · ", ["count"], " active"],
+  "28c9a603f60e02a1": "The one-time pairing link still expires after five minutes. The paired client stays authorized until you revoke it.",
+  "68db39c0008474d5": "Move running and monitoring threads from project folders into the Working section until they need you. Pinned threads stay pinned."
 }

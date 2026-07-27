@@ -18906,7 +18906,6 @@
   "4d6851557ad60082": "コミットされていない変更",
   "768b9a26068535b1": "編集された追跡対象ファイル",
   "80efb3b748eec039": ["すべてのマシンで ", ["counts"]],
-  "a075d846d0c9faef": "新しいワークツリーを作成するフォルダーです (D:\\worktrees や ~/worktrees など、どのドライブでも可)。既存のワークツリーは移動しません。空のままにすると T3 ホームフォルダーを使用します。",
   "d8db23c37e3b4683": "ワークツリーの場所をデフォルトにリセット",
   "06488e13efb35ebc": "ワークツリーの場所",
   "95e2dbc011342486": [["label"], " を減らす"],
@@ -18997,56 +18996,8 @@
   "a899361f5deb3476": "ローカルファイルがある場合",
   "8c92f29a2b29adb5": "コミットされていない変更",
   "deb572d6e83f3818": "編集された追跡対象ファイル",
-  "d359c0e820b71a1f": "トレースのエンドポイント",
-  "e3c9ceb7fbf1f7e7": "メトリクスのエンドポイント",
-  "92331a279d905231": "ログのエンドポイント",
-  "a6fb4a7a5e002875": "環境で設定",
-  "f0381bc9a7b934d9": "デスクトップで設定",
-  "af08214326726066": "オフ",
-  "c27287920a7628e6": ["接続済み · ", ["ms"], " ms"],
-  "a93110dedc086b1c": ["拒否 · HTTP ", ["status"]],
-  "1471c1a627424816": "タイムアウト",
   "ae8232a856c7a755": "OpenTelemetry エクスポート",
-  "56658a30ce5e5c0a": "テレメトリのエクスポートを設定する環境を 1 つ選択してください。",
-  "94c6908fba9b107a": "保存しました。適用するにはサーバーを再起動してください。",
-  "9025be40db4cc87f": ["この接続には ", ["environment"], " の設定を変更する権限がありません。"],
-  "cf24fc99165c6b36": "HTTP または HTTPS のエンドポイントを入力してください。空のままにするとエクスポートは無効になります。",
-  "87fb0a5eaba4f3c3": ["実行中: ", ["url"]],
-  "e5de18ea241cee1e": "実行: 無効",
-  "6d0831556a517821": "トレース、メトリクス、ログを OTLP HTTP レシーバーに送信します。適用するにはサーバーを再起動してください。環境変数はこれらの設定より優先されます。",
   "f7c3ae7a79ede728": "テスト",
-  "32714b603fb8d007": [
-    "実行中: ",
-    {
-      "i": 1,
-      "v": "v"
-    },
-    " (取得元:",
-    " ",
-    {
-      "t": "code",
-      "i": 2,
-      "c": {
-        "i": 3,
-        "v": "v"
-      }
-    },
-    ")"
-  ],
-  "8fb3727695864f33": [
-    "実行: 無効 (設定元:",
-    " ",
-    {
-      "t": "code",
-      "i": 1,
-      "c": {
-        "i": 2,
-        "v": "v"
-      }
-    },
-    ")"
-  ],
-  "97585565390197f6": "破棄",
   "9d751177d2dfe094": "接続",
   "1be0173cb31a7f78": "使用",
   "55691ca2a2110600": "スレッドのタイトルとその他の生成テキスト",
@@ -21722,5 +21673,28 @@
       }
     ]
   ],
-  "4ffc7bec32e0b867": ["ナビゲーション項目: ", ["total"], " 個中 ", ["enabled"], " 個がオン"]
+  "4ffc7bec32e0b867": ["ナビゲーション項目: ", ["total"], " 個中 ", ["enabled"], " 個がオン"],
+  "57e91cba7e43a348": "Never",
+  "a8aec96667dbe8be": [
+    "Snooze idle threads in ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
+  "8f6554871cb350b5": "boring sidebar hide running monitoring active threads project folders",
+  "5633c96a943466a6": ["Expires: ", ["expiration"]],
+  "521f143fd2d0c1b6": "Never expire this client session",
+  "12c6f6b8927e0585": "Folders for new worktrees, one per line. Each goes to the folder with the most free space per active thread. Missing folders are skipped, never created. Empty uses the T3 home folder.",
+  "b75e8d12a244c71a": "Worktree locations",
+  "60098d108aac9e5c": ["Snooze idle threads in ", ["project"]],
+  "0e7c2d8a26317d6b": "このフォークでは外部へのテレメトリー送信は利用できません。診断データはお使いの端末内に留まります。",
+  "f796cf4862ec4631": ["Snooze idle threads (", ["count"], ")"],
+  "5ba42d57ba2ab4fe": "Not an absolute folder on this machine",
+  "6484abd91dd1b106": "Missing: mount the drive or create the folder",
+  "ef1abc084a7b75fa": "Not writable",
+  "a5afdc19fa5fd36f": "Hide working threads in project folders",
+  "7b5811b330fb02db": [["free"], " free · ", ["count"], " active"],
+  "28c9a603f60e02a1": "The one-time pairing link still expires after five minutes. The paired client stays authorized until you revoke it.",
+  "68db39c0008474d5": "Move running and monitoring threads from project folders into the Working section until they need you. Pinned threads stay pinned."
 }

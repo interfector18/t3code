@@ -18794,7 +18794,6 @@
   "4d6851557ad60082": "커밋되지 않은 변경 사항",
   "768b9a26068535b1": "편집된 추적 파일",
   "80efb3b748eec039": ["모든 머신에서 ", ["counts"]],
-  "a075d846d0c9faef": "새 워크트리가 만들어지는 폴더로, D:\\worktrees 또는 ~/worktrees처럼 어느 드라이브든 지정할 수 있습니다. 기존 워크트리는 그대로 유지됩니다. T3 홈 폴더를 사용하려면 비워 두세요.",
   "d8db23c37e3b4683": "워크트리 위치 기본값으로 재설정",
   "06488e13efb35ebc": "워크트리 위치",
   "95e2dbc011342486": [["label"], " 줄이기"],
@@ -18885,53 +18884,8 @@
   "a899361f5deb3476": "모든 로컬 파일",
   "8c92f29a2b29adb5": "커밋되지 않은 변경 사항",
   "deb572d6e83f3818": "편집된 추적 파일",
-  "d359c0e820b71a1f": "추적 엔드포인트",
-  "e3c9ceb7fbf1f7e7": "메트릭 엔드포인트",
-  "92331a279d905231": "로그 엔드포인트",
-  "a6fb4a7a5e002875": "환경에서 설정됨",
-  "f0381bc9a7b934d9": "데스크톱에서 설정됨",
-  "af08214326726066": "끔",
-  "c27287920a7628e6": ["연결됨 · ", ["ms"], "ms"],
-  "a93110dedc086b1c": ["거부됨 · HTTP ", ["status"]],
-  "1471c1a627424816": "시간 초과",
   "ae8232a856c7a755": "OpenTelemetry 내보내기",
-  "56658a30ce5e5c0a": "원격 분석 내보내기를 구성할 환경을 하나 선택하세요.",
-  "94c6908fba9b107a": "저장되었습니다. 적용하려면 서버를 다시 시작하세요.",
-  "9025be40db4cc87f": ["이 연결에는 ", ["environment"], "의 설정을 변경할 권한이 없습니다."],
-  "cf24fc99165c6b36": "HTTP 또는 HTTPS 엔드포인트를 입력하거나, 내보내기를 끄려면 비워 두세요.",
-  "87fb0a5eaba4f3c3": ["실행 중: ", ["url"]],
-  "e5de18ea241cee1e": "실행: 꺼짐",
-  "6d0831556a517821": "추적, 메트릭, 로그를 OTLP HTTP 수신기로 보냅니다. 적용하려면 서버를 다시 시작하세요. 환경 변수가 이 설정보다 우선합니다.",
   "f7c3ae7a79ede728": "테스트",
-  "32714b603fb8d007": [
-    "실행 중: ",
-    {
-      "i": 1,
-      "v": "v"
-    },
-    " 출처:",
-    " ",
-    {
-      "t": "code",
-      "i": 2,
-      "c": {
-        "i": 3,
-        "v": "v"
-      }
-    }
-  ],
-  "8fb3727695864f33": [
-    {
-      "t": "code",
-      "i": 1,
-      "c": {
-        "i": 2,
-        "v": "v"
-      }
-    },
-    "에서 실행 꺼짐"
-  ],
-  "97585565390197f6": "취소",
   "9d751177d2dfe094": "연결",
   "1be0173cb31a7f78": "사용",
   "55691ca2a2110600": "스레드 제목 및 기타 생성 텍스트",
@@ -21571,5 +21525,28 @@
       }
     ]
   ],
-  "4ffc7bec32e0b867": ["탐색 항목: ", ["total"], "개 중 ", ["enabled"], "개 켜짐"]
+  "4ffc7bec32e0b867": ["탐색 항목: ", ["total"], "개 중 ", ["enabled"], "개 켜짐"],
+  "57e91cba7e43a348": "Never",
+  "a8aec96667dbe8be": [
+    "Snooze idle threads in ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
+  "8f6554871cb350b5": "boring sidebar hide running monitoring active threads project folders",
+  "5633c96a943466a6": ["Expires: ", ["expiration"]],
+  "521f143fd2d0c1b6": "Never expire this client session",
+  "12c6f6b8927e0585": "Folders for new worktrees, one per line. Each goes to the folder with the most free space per active thread. Missing folders are skipped, never created. Empty uses the T3 home folder.",
+  "b75e8d12a244c71a": "Worktree locations",
+  "60098d108aac9e5c": ["Snooze idle threads in ", ["project"]],
+  "0e7c2d8a26317d6b": "이 포크에서는 외부로 원격 분석을 전송할 수 없습니다. 진단 데이터는 사용자의 기기에 보관됩니다.",
+  "f796cf4862ec4631": ["Snooze idle threads (", ["count"], ")"],
+  "5ba42d57ba2ab4fe": "Not an absolute folder on this machine",
+  "6484abd91dd1b106": "Missing: mount the drive or create the folder",
+  "ef1abc084a7b75fa": "Not writable",
+  "a5afdc19fa5fd36f": "Hide working threads in project folders",
+  "7b5811b330fb02db": [["free"], " free · ", ["count"], " active"],
+  "28c9a603f60e02a1": "The one-time pairing link still expires after five minutes. The paired client stays authorized until you revoke it.",
+  "68db39c0008474d5": "Move running and monitoring threads from project folders into the Working section until they need you. Pinned threads stay pinned."
 }

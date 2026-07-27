@@ -233,7 +233,10 @@ describe("DesktopLinuxUrlHandler", () => {
           recorded.files[0]?.path,
           "/home/alice/.local/share/applications/com.t3tools.T3Code.desktop",
         );
-        assert.include(recorded.files[0]?.content, `Exec=${HANDLER_PATH} %U`);
+        assert.include(
+          recorded.files[0]?.content,
+          `Exec=env APPIMAGELAUNCHER_DISABLE=1 ${HANDLER_PATH} %U`,
+        );
         assert.include(recorded.files[0]?.content, "MimeType=x-scheme-handler/t3code;");
         assert.deepEqual(recorded.commands, [
           {
@@ -257,7 +260,10 @@ describe("DesktopLinuxUrlHandler", () => {
 
       assert.equal(recorded.files[0]?.content, CURRENT_HANDLER);
       assert.deepEqual(recorded.renames, [{ from: recorded.files[0]?.path, to: HANDLER_PATH }]);
-      assert.include(recorded.files[1]?.content, `Exec=${HANDLER_PATH} %U`);
+      assert.include(
+        recorded.files[1]?.content,
+        `Exec=env APPIMAGELAUNCHER_DISABLE=1 ${HANDLER_PATH} %U`,
+      );
     });
   });
 
