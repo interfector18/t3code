@@ -1,0 +1,13 @@
+{
+  "previousRelease": "v0.1.16-nightly.20261214.105",
+  "upstreamBase": "3694fff9c1663f07c24b9a39008b327ee25e7eb9",
+  "highlights": [
+    "**Updates:** Desktop and server updates download before the restart, and each environment can opt into automatic provider CLI updates.",
+    "**Threads:** A shortcut toggles a thread's read status, and linked threads stream their updates with less data.",
+    "**Codex and Claude:** Codex remembers approvals for built-in T3 tools across a project's threads; Claude respects background compaction opt-outs.",
+    "**Mobile:** Hold the camera shutter to attach video with sound, voice players appear immediately, and remote Claude sign-in asks for its code.",
+    "**Desktop:** AppImages keep a custom T3 home when reopened, and stuck settings helpers no longer block Linux startup.",
+    "**Faster:** Long threads rewind and recover faster, streaming re-renders less of the app, and reconnecting over SSH reuses its readiness check.",
+    "**Previews and accessibility:** Better PDF search, RTF bullets and terminal links, plus right-to-left, screen reader and high-contrast fixes."
+  ]
+}
