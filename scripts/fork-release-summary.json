@@ -1,0 +1,13 @@
+{
+  "previousRelease": "v0.1.16-nightly.20261215.106",
+  "upstreamBase": "229184ee292ffcce1f4fb031ccc65dbb99448e8e",
+  "highlights": [
+    "**Update fix:** Updating every machine at once now asks servers for this fork's newest release. Before, it picked an upstream version that does not exist here, so the first attempt always failed.",
+    "**Faster:** Servers start with less loaded up front, streaming and typing re-render far less of the app, and long threads, search and large repositories do less work.",
+    "**Database updates:** Upgrades on large databases use less memory, and the backup taken before an update is safer when another process has the database open.",
+    "**Threads:** Background work details expand under the status line, linked pull requests can be sorted, and shortcuts jump between turns.",
+    "**Git:** Git actions are hidden by default, a running push can be stopped, and agent-made pull request stacks merge in one step on GitHub.",
+    "**Browser and skills:** Pages a terminal command opens appear in the thread's browser, and a colon expands a local skill into its prompt text.",
+    "**Worktrees:** Cleanup is faster and keeps worktrees it cannot prove are safe to remove."
+  ]
+}

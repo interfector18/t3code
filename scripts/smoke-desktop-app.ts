@@ -1,13 +1,15 @@
-// oxlint-disable effecttsgo/node-builtin-import, effecttsgo/global-console, effecttsgo/global-timers -- standalone script with no Effect runtime: spawns the packaged app, prints progress, uses plain deadlines
+// oxlint-disable effecttsgo/node-builtin-import, effecttsgo/global-console -- standalone script with no Effect runtime: spawns the packaged app and prints progress
 // Launches a packaged desktop app against a seeded T3 home, opens a thread, and checks its
 // messages render. Release jobs run it so a build whose backend or bundle cannot start fails
 // before it is published.
-import * as NodeChildProcess from "node:child_process";
 import * as NodeFS from "node:fs";
+import * as NodeChildProcess from "node:child_process";
 import * as NodeOS from "node:os";
 import * as NodePath from "node:path";
 import * as NodeTimersPromises from "node:timers/promises";
 import * as NodeUtil from "node:util";
+import * as HostProcess from "@t3tools/shared/HostProcess";
+import * as Effect from "effect/Effect";
 import { chromium, type Browser } from "playwright-core";
 
 // A snapshot from an older build on purpose: the packaged server must migrate it forward, as it
@@ -16,6 +18,39 @@ const FIXTURE_DB = NodePath.join(import.meta.dirname, "fixtures/desktop-launch/s
 const THREAD_TITLE = "Release launch check";
 const THREAD_MESSAGE = "The release opens and shows this thread.";
 const STEP_TIMEOUT_MS = 60_000;
+const platform = Effect.runSync(Effect.service(HostProcess.Platform));
+
+function waitForCdpEndpoint(child: NodeChildProcess.ChildProcess): Promise<string> {
+  const stderr = child.stderr;
+  if (!stderr) return Promise.reject(new Error("Desktop stderr was not piped."));
+  return new Promise((resolve, reject) => {
+    let pending = "";
+    const timeout = new AbortController();
+    const finish = (error: Error | undefined, endpoint?: string) => {
+      timeout.abort();
+      stderr.off("data", onData);
+      child.off("error", onError);
+      child.off("exit", onExit);
+      if (error) reject(error);
+      else resolve(endpoint!);
+    };
+    const onData = (chunk: Buffer) => {
+      pending += chunk.toString();
+      const endpoint = /DevTools listening on (ws:\/\/[^\s]+)/.exec(pending)?.[1];
+      if (endpoint) finish(undefined, endpoint);
+      else pending = pending.slice(-1024);
+    };
+    const onError = (error: Error) => finish(error);
+    const onExit = () => finish(new Error("Desktop exited before its renderer debugger started."));
+    void NodeTimersPromises.setTimeout(STEP_TIMEOUT_MS, undefined, { signal: timeout.signal }).then(
+      () => finish(new Error("Desktop renderer debugger did not start within 60 seconds.")),
+      () => {},
+    );
+    stderr.on("data", onData);
+    child.once("error", onError);
+    child.once("exit", onExit);
+  });
+}
 
 const { values } = NodeUtil.parseArgs({
   options: {
@@ -37,57 +72,28 @@ const t3Home = NodePath.join(home, "t3");
 NodeFS.mkdirSync(NodePath.join(t3Home, "userdata"), { recursive: true });
 NodeFS.copyFileSync(FIXTURE_DB, NodePath.join(t3Home, "userdata/statev2.sqlite"));
 
-// Packaged builds turn off Electron's Node inspector fuse, so Playwright's `_electron.launch`
-// (which attaches through `--inspect`) never connects. Chromium's DevTools port still works.
-const waitForDevToolsEndpoint = (child: NodeChildProcess.ChildProcess) =>
-  new Promise<string>((resolve, reject) => {
-    let output = "";
-    const onData = (chunk: Buffer) => {
-      process.stderr.write(chunk);
-      output += chunk.toString();
-      const match = /DevTools listening on (ws:\/\/\S+)/.exec(output);
-      if (match?.[1]) {
-        clearTimeout(timer);
-        child.off("exit", onExit);
-        resolve(match[1]);
-      }
-    };
-    const onExit = (code: number | null, signal: NodeJS.Signals | null) => {
-      clearTimeout(timer);
-      reject(new Error(`The app exited (code ${code}, signal ${signal}) before DevTools opened.`));
-    };
-    const onError = (error: Error) => {
-      clearTimeout(timer);
-      child.off("exit", onExit);
-      reject(error);
-    };
-    const timer = setTimeout(() => {
-      child.off("exit", onExit);
-      reject(new Error(`DevTools did not open within ${STEP_TIMEOUT_MS}ms.`));
-    }, STEP_TIMEOUT_MS);
-    child.stderr?.on("data", onData);
-    child.once("exit", onExit);
-    child.once("error", onError);
-  });
-
 let step = "launching the app";
 let child: NodeChildProcess.ChildProcess | undefined;
 let browser: Browser | undefined;
+let output = "";
+NodeFS.mkdirSync(artifactsDir, { recursive: true });
 try {
-  child = NodeChildProcess.spawn(
+  // Packaged builds disable the Node inspector; renderer CDP does not need that fuse.
+  const spawned = NodeChildProcess.spawn(
     executable,
     [
       ...(values.app ? [NodePath.resolve(values.app)] : []),
-      // Linux CI runners do not allow the Chromium sandbox's user namespaces.
       "--no-sandbox",
       "--remote-debugging-port=0",
+      "--remote-debugging-address=127.0.0.1",
     ],
     {
-      stdio: ["ignore", "inherit", "pipe"],
+      stdio: ["ignore", "pipe", "pipe"],
       // HOME stays real: on macOS a fake HOME has no login keychain, and safeStorage blocks the
       // main process on a keychain dialog. macOS keeps its Electron profile in the runner's HOME.
       env: {
         ...process.env,
+        ...(platform === "linux" ? { HOME: home } : {}),
         XDG_CONFIG_HOME: NodePath.join(home, ".config"),
         XDG_DATA_HOME: NodePath.join(home, ".local/share"),
         T3CODE_HOME: t3Home,
@@ -96,13 +102,19 @@ try {
       },
     },
   );
-  const endpoint = await waitForDevToolsEndpoint(child);
+  child = spawned;
+  const capture = (chunk: Buffer) => {
+    output = (output + chunk.toString()).slice(-128 * 1024);
+  };
+  spawned.stdout.on("data", capture);
+  spawned.stderr.on("data", capture);
+  const endpoint = await waitForCdpEndpoint(spawned);
   browser = await chromium.connectOverCDP(endpoint, { timeout: STEP_TIMEOUT_MS });
   // A backend that never starts leaves no window, or only the "could not start" window, so the
   // thread wait below fails either way and its screenshot shows the startup error.
   step = "waiting for the first window";
   const context = browser.contexts()[0];
-  if (!context) throw new Error("The app exposed no browser context over DevTools.");
+  if (!context) throw new Error("Desktop renderer context was not created.");
   const page =
     context.pages()[0] ?? (await context.waitForEvent("page", { timeout: STEP_TIMEOUT_MS }));
   try {
@@ -113,41 +125,55 @@ try {
     await thread.click();
     await page.getByText(THREAD_MESSAGE).waitFor({ timeout: STEP_TIMEOUT_MS });
   } catch (error) {
-    try {
-      NodeFS.mkdirSync(artifactsDir, { recursive: true });
-      await page.screenshot({ path: NodePath.join(artifactsDir, "window.png"), timeout: 10_000 });
-    } catch (artifactError) {
-      console.error("Could not save the smoke check screenshot.", artifactError);
-    }
+    NodeFS.mkdirSync(artifactsDir, { recursive: true });
+    await page
+      .screenshot({ path: NodePath.join(artifactsDir, "window.png"), timeout: 10_000 })
+      .catch(() => {});
     throw error;
   }
   console.log("Desktop launch check passed: the app opened and showed the seeded thread.");
 } catch (error) {
   console.error(`Desktop launch check failed while ${step}.`);
+  NodeFS.mkdirSync(artifactsDir, { recursive: true });
   console.error(error instanceof Error ? error.message : error);
-  try {
-    NodeFS.mkdirSync(artifactsDir, { recursive: true });
-    const logs = NodePath.join(t3Home, "userdata/logs");
-    if (NodeFS.existsSync(logs)) {
-      NodeFS.cpSync(logs, NodePath.join(artifactsDir, "logs"), { recursive: true });
-      const serverLog = NodePath.join(logs, "server-child.log");
-      if (NodeFS.existsSync(serverLog)) {
-        console.error("\nLast backend output (server-child.log):");
-        console.error(NodeFS.readFileSync(serverLog, "utf8").split("\n").slice(-20).join("\n"));
-      }
+  const logs = NodePath.join(t3Home, "userdata/logs");
+  if (NodeFS.existsSync(logs)) {
+    NodeFS.cpSync(logs, NodePath.join(artifactsDir, "logs"), { recursive: true });
+    const serverLog = NodePath.join(logs, "server-child.log");
+    if (NodeFS.existsSync(serverLog)) {
+      console.error("\nLast backend output (server-child.log):");
+      console.error(NodeFS.readFileSync(serverLog, "utf8").split("\n").slice(-20).join("\n"));
     }
-  } catch (artifactError) {
-    console.error("Could not save smoke check artifacts.", artifactError);
   }
   process.exitCode = 1;
 } finally {
-  await browser?.close().catch(() => {});
-  if (child?.pid !== undefined && child.exitCode === null && child.signalCode === null) {
-    // Let the app quit cleanly, but a hung app never does; kill it so the job does not wait.
-    const exited = new Promise((resolve) => child?.once("exit", resolve));
-    child.kill("SIGTERM");
-    await Promise.race([exited, NodeTimersPromises.setTimeout(10_000, undefined, { ref: false })]);
-    child.kill("SIGKILL");
+  if (child?.pid && child.exitCode === null && child.signalCode === null) {
+    const launched = child;
+    const exited = new Promise<void>((resolve) => launched.once("exit", () => resolve()));
+    const closed = (async () => {
+      if (browser) {
+        const session = await browser.newBrowserCDPSession().catch(() => undefined);
+        await session?.send("Browser.close").catch(() => {});
+      }
+      launched.kill("SIGTERM");
+      await exited;
+    })().catch(() => {});
+    const timeout = new AbortController();
+    try {
+      await Promise.race([
+        exited,
+        closed,
+        NodeTimersPromises.setTimeout(10_000, undefined, { signal: timeout.signal }),
+      ]);
+    } finally {
+      timeout.abort();
+    }
+    if (child.exitCode === null && child.signalCode === null) {
+      child.kill("SIGKILL");
+      await exited;
+    }
   }
+  await browser?.close().catch(() => {});
+  NodeFS.writeFileSync(NodePath.join(artifactsDir, "process.log"), output);
   NodeFS.rmSync(home, { recursive: true, force: true, maxRetries: 5 });
 }
