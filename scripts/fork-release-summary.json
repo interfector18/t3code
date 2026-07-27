@@ -1,0 +1,10 @@
+{
+  "previousRelease": "v0.1.13-nightly.20261203.95",
+  "upstreamBase": "f3e5eaed8c8c7bee90bbb2bfc48721d0c050cda4",
+  "highlights": [
+    "**Workflows:** Review and act on workflow decisions in one workspace.",
+    "**Faster chat and history:** Streaming, typing, and thread switches render fewer components. Earlier-history loads cover twice as many turns, and bursts of agent history reads put less pressure on the server.",
+    "**Files and voice:** Preview .dmg images in the files panel and unload the speech model manually.",
+    "**Mobile and terminals:** Mobile resume replaces dead sockets sooner. Terminal startup handles pasted commands more reliably, and closing a terminal no longer waits for other terminals’ history writes."
+  ]
+}
