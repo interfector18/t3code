@@ -1,0 +1,14 @@
+{
+  "previousRelease": "v0.1.16-nightly.20261217.107",
+  "upstreamBase": "de9987056d5bddf151126f0ae96a3c7dfa261efd",
+  "highlights": [
+    "**Faster:** Long threads, side chats, workflows, usage scans and storage cleanup read less from the database, and the timeline, minimap and terminal search redraw less.",
+    "**Terminal:** Box-drawing lines meet across rows, Ctrl+C and mouse selection behave in full-screen programs, and more tools' error lines open the file at the right place.",
+    "**Pull requests:** GitHub artifacts can be viewed beside the changes, and edits no longer wait for a background sync of the same pull request.",
+    "**Threads and compaction:** Queued turns no longer get stuck behind agent messages, and switching providers after a compaction no longer resumes an old session.",
+    "**Updates:** Rolling back a failed server update restores the database safely while another process has it open, and the settings show when an update check fails.",
+    "**Providers:** Healthy Codex no longer starts an extra process on every health check, and editing a provider's model list keeps its running sessions.",
+    "**Attachments:** Word, PowerPoint, EPUB and ODT files keep subscripts, superscripts and table cells apart, and more project file types preview as text.",
+    "**Android:** The native preview client has swipe actions on thread rows, and removing an environment clears its unsent drafts."
+  ]
+}
