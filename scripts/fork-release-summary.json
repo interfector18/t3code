@@ -1,0 +1,14 @@
+{
+  "previousRelease": "v0.1.17-nightly.20261219.109",
+  "upstreamBase": "fd46a5b5e356e32854e5e9e2affa10b0f0351f5f",
+  "highlights": [
+    "**Secrets:** You can add a secret to a message from the composer on web and mobile, without pasting it into the chat.",
+    "**Desktop notifications:** Notifications can skip finished turns.",
+    "**Mobile:** Pin, settle or snooze a whole thread group, see MCP servers and their sign-ins under Settings → Tools, and open chat file links in the thread's diff.",
+    "**Agents:** Agents can list archived threads and rename an environment.",
+    "**Faster:** Opening long threads, streaming replies, command palette search and large diffs do less work, and one slow Codex resume no longer stalls every other thread.",
+    "**Worktrees:** A custom branch name that is taken gets a free suffix, and cancelled or failed worktree setups keep branches that already existed.",
+    "**Memory warnings:** Servers without a memory limit no longer show false low-memory warnings.",
+    "**Voice:** M4A recordings work for remote dictation and voice messages, and interrupted model downloads recover from oversized partial files."
+  ]
+}
