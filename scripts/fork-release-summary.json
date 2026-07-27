@@ -1,0 +1,14 @@
+{
+  "previousRelease": "v0.1.15-nightly.20261208.101",
+  "upstreamBase": "941072dbdc2ea2b8e7c32824201fc1d483c0fc1f",
+  "highlights": [
+    "**Subagents panel:** Follow a thread's subagents in their own panel on web and mobile, with lineage in the side panel.",
+    "**Pop-out threads (Labs):** Open a thread in its own desktop window.",
+    "**Thread groups:** Pin groups and open their menu with right-click; groups no longer jump while members run.",
+    "**Custom desktop frontend:** Load the desktop app's UI from a build folder or a Vite dev server.",
+    "**Worktrees:** A repository that fails no longer blocks a new multi-repo worktree thread; recurring tasks stop running out of branch names.",
+    "**Remote:** SSH environments rebuild tunnels lost in sleep, T3 Connect falls back from QUIC after repeated outages, and reconnecting with thousands of threads no longer freezes the app.",
+    "**Search:** Issue, project, people and shortcut search find names typed without accents.",
+    "**Terminal and previews:** Terminal keys follow the keyboard layout; many RTF, EPUB, ODP and PDF preview fixes."
+  ]
+}
