@@ -1,0 +1,10 @@
+{
+  "previousRelease": "v0.1.13-nightly.20261202.94",
+  "upstreamBase": "e915e31bcf47ae8d9d9e9cace684d786c12c15b7",
+  "highlights": [
+    "**Project snooze:** Working threads, background waits, and pending questions stay visible. The project action checks current thread state again when you choose a preset.",
+    "**Updates and worktree recovery:** Update everything chooses the newest server release. Restored worktrees recover branches on separate push remotes, and interrupted setup can finish on retry.",
+    "**Faster server reads:** Turns skip redundant repository snapshots and older completed runs. Shell snapshots and workflow questions use fewer queries.",
+    "**Mobile terminal and worktrees:** iOS uses the same libghostty terminal engine as web and Android. Mobile worktrees start from the exact selected base branch."
+  ]
+}
