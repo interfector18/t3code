@@ -1,0 +1,10 @@
+{
+  "previousRelease": "v0.1.13-nightly.20261130.90",
+  "upstreamBase": "91ecb47e7f0cfc901deccd3d1dc0ffc7fb265d0a",
+  "highlights": [
+    "**Fork maintenance:** Consolidated the existing fork stack into six thematic patches. The grouped commits replace their older commit entries while retaining the rebased source tree.",
+    "**Web and chat fixes:** Narrow chat layouts keep floating previews above the composer, file pickers keep their results during slower searches, and repeated key presses no longer toggle question answers repeatedly.",
+    "**Source control and workflows:** Pull request search honors typed draft filters, background workflow queue positions reflect resumption order, and checkpoint cleanup handles removed submodules.",
+    "**Mobile and previews:** Mobile preserves flag emoji in shortened branch names and SVG dimensions in scientific notation. Copying spreadsheet previews includes offscreen rows."
+  ]
+}
