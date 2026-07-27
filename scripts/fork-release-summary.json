@@ -1,0 +1,11 @@
+{
+  "previousRelease": "v0.1.13-nightly.20261130.91",
+  "upstreamBase": "89ba000739860234ab35d78ea70b9084c81d23c7",
+  "highlights": [
+    "**Workflows:** Runs open in the resizable right panel. Run tabs reopen more reliably, links preserve the selected tab, and deadlines survive agent restarts.",
+    "**Browser and document previews:** Attach saved browser captures to a chat. Desktop-hosted previews size themselves for the viewing client, and ODT and RTF previews preserve more text formatting.",
+    "**MCP and source control:** Connect MCP servers using OAuth clients you registered, browse GitCafe issues, and open pull requests for branches in other worktrees.",
+    "**Mobile:** Android thread search keeps the current query, SVGs open full screen, and opening an issue or pull request’s originating thread avoids stacking a duplicate.",
+    "**Agent reliability:** Codex discards abandoned replies after reconnecting and keeps goals eligible to resume after a failed wake."
+  ]
+}
