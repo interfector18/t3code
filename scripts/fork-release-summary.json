@@ -1,0 +1,11 @@
+{
+  "previousRelease": "v0.1.18-nightly.20261229.116",
+  "upstreamBase": "4d64be3f18a5f1497c3848f3ed7e0501983e40ab",
+  "highlights": [
+    "**Settings:** Labs is shorter; Boring sidebar and its options, including Hide working threads in project folders, now live in Settings → General. Experimental Labs items appear only after typing their search phrase.",
+    "**Mobile:** Custom themes, a page per machine in Environments (rename, icon, MCP URL, update all servers), linking environments, diff display options, and stopping a thread's dev server from the terminal menu.",
+    "**Chat:** Stop the current turn to send a queued skill, and copy a highlighted thread from the command palette.",
+    "**Settings → About:** The version opens its GitHub release.",
+    "**Performance:** Fewer re-renders while streaming and in the composer, faster project search, batched database writes, and quicker Android terminal snapshots and cold start."
+  ]
+}
