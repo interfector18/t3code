@@ -1,0 +1,14 @@
+{
+  "previousRelease": "v0.1.15-nightly.20261210.103",
+  "upstreamBase": "7a64b648ce9886324751a5c39a8858f316206e67",
+  "highlights": [
+    "**Open in editor:** Remote environments open over the address you already connect through, or a matching `~/.ssh/config` alias, instead of a Tailscale name. Set a per-environment **Editor SSH host** under Settings → Environments.",
+    "**Faster threads:** Long threads, forks, and threads with many subagents open faster; switching threads and short reconnects do less work, and the database grows more slowly.",
+    "**Voice:** The mic joins Send and turns into Stop, a waveform fills the editor, and dictation uploads less audio and cleans up English transcripts.",
+    "**Composer:** Reorder queued messages, press Esc to stop a turn, quote selected file lines into the composer, and see input and output tokens.",
+    "**Threads and projects:** Drop a thread on a project folder to move it, open files, diffs and the terminal from thread pop-outs, and search the terminal with Cmd+F.",
+    "**Mobile:** Collapsible thread groups, photos taken inside the composer, push notifications that only fire when a thread needs you, and a project filter in Issues.",
+    "**Providers:** GPT-6.3 Astra is the Codex default; Pi and OpenCode get background compaction, and new Claude sessions turn on Claude in Chrome.",
+    "**Linked environments:** Now always on, out of Labs, with better cross-machine worktree delegation; right-to-left names read correctly across the app."
+  ]
+}
