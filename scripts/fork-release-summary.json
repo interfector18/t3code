@@ -1,0 +1,13 @@
+{
+  "previousRelease": "v0.1.15-nightly.20261209.102",
+  "upstreamBase": "dab02f3b7ae886cc6c1317e12a7b592a90bf39ff",
+  "highlights": [
+    "**Project picker:** Stays fast with hundreds of projects; clicking a project adds it to the sidebar filter and keeps the picker open.",
+    "**Mobile start-up:** Home shows fresh content sooner on cold reopen, and semibold text renders correctly again.",
+    "**Worktrees:** Checkouts no longer hang on large diffs, deleting one no longer stalls the server, and a worktree another thread or project still uses is kept.",
+    "**Updates:** A slow update download reconnects instead of running for hours.",
+    "**Scheduled tasks:** Compact while the cache is warm when the next run would miss it.",
+    "**Dictation and typing:** Local dictation stays fast on a busy machine; typing in chat is lighter again.",
+    "**Usage limits:** Choose how usage bars fill, and see why ChatGPT connections show no Codex limits."
+  ]
+}
