@@ -1,0 +1,11 @@
+{
+  "previousRelease": "v0.1.17-nightly.20261224.113",
+  "upstreamBase": "5ef2863752fb32f91264a1e6c07d290ad2396dbf",
+  "highlights": [
+    "**GitHub Copilot:** Copilot runs through its SDK as a built-in provider; sign in and out from T3 Code, and usage tracks its historical tokens and API costs.",
+    "**Working section:** Running and waiting threads in a group move to Working too, and rejoin their group when they finish or need input.",
+    "**Server updates:** The update troubleshooting link opens this fork's guide. Hosts still on the October service launcher need one service restart before app updates work again.",
+    "**Performance:** Thread history reads are cached, stopping or deleting many threads no longer rescans history, and storage cleanup no longer spends seconds of CPU on old threads.",
+    "**Codex and Claude:** Stop ends subagents still working after the main agent replies, and interrupting a turn keeps its working subagents running."
+  ]
+}

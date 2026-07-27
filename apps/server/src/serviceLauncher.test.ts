@@ -73,8 +73,22 @@ const writeFakeRuntime = (
 ) =>
   Effect.gen(function* () {
     const entryPath = path.join(versionDir, "t3");
+    const platform = yield* HostProcess.Platform;
+    const architecture = yield* HostProcess.Architecture;
     yield* fs.makeDirectory(versionDir, { recursive: true });
-    yield* fs.writeFileString(entryPath, `#!${process.execPath}\n${childSource}`);
+    const collector = path.join(
+      versionDir,
+      "resource-monitor",
+      `${platform}-${architecture}`,
+      platform === "win32" ? "t3-resource-monitor.exe" : "t3-resource-monitor",
+    );
+    yield* fs.makeDirectory(path.dirname(collector), { recursive: true });
+    yield* fs.writeFileString(collector, "fixture collector\n");
+    yield* fs.chmod(collector, 0o755);
+    yield* fs.writeFileString(
+      entryPath,
+      `#!${process.execPath}\nif (process.env.T3CODE_RESOURCE_MONITOR_PATH !== ${JSON.stringify(collector)}) throw new Error("wrong collector runtime");\n${childSource}`,
+    );
     yield* fs.chmod(entryPath, 0o755);
     yield* fs.writeFileString(
       path.join(versionDir, ".install-complete"),
@@ -590,6 +604,27 @@ process.exit(0);
         assert.equal(yield* fs.readFileString(statePath), contents);
         assert.isFalse(yield* fs.exists(path.join(versionDir, "started")));
       }
+    }),
+  );
+
+  it.effect("refuses to start a runtime whose native collector is missing", () =>
+    Effect.gen(function* () {
+      const fs = yield* FileSystem.FileSystem;
+      const path = yield* Path.Path;
+      const root = yield* fs.makeTempDirectoryScoped({ prefix: "t3-service-no-collector-" });
+      const versionDir = path.join(root, "runtime", "versions", "1.0.0");
+      yield* writeFakeRuntime(fs, path, versionDir, "throw new Error('server must not start');");
+      yield* fs.remove(path.join(versionDir, "resource-monitor"), { recursive: true });
+      let spawned = 0;
+      const launcher = new Launcher(
+        root,
+        { protocol: SERVICE_LAUNCHER_PROTOCOL, activeVersion: "1.0.0" },
+        { onChildSpawn: () => (spawned += 1) },
+      );
+      yield* Effect.promise(async () => {
+        await expect(launcher.run()).rejects.toThrow(/ENOENT.*resource-monitor/);
+      });
+      assert.equal(spawned, 0);
     }),
   );
 
