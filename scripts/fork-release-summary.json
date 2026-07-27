@@ -1,0 +1,12 @@
+{
+  "previousRelease": "v0.1.16-nightly.20261213.104",
+  "upstreamBase": "e305ce735b1616446523182d6b9b661a346db173",
+  "highlights": [
+    "**Thread groups:** Give a group an icon and color, optionally tint its threads, and let agents arrange sidebar rows for you.",
+    "**Navigation:** Ctrl+Tab switches between recently used threads, and threads can open at your last message (opt-in).",
+    "**Status:** Filled status icons and a blue Woke status; dismiss Woke from the snooze menu.",
+    "**Faster everywhere:** Long threads start turns faster, search and startup recovery do less work, and large files, PDFs, CSVs and diffs open and search faster.",
+    "**Desktop:** Startup shows step progress and flags long database upgrades; update restarts are shorter when Tailscale is offline.",
+    "**Mobile:** Collapsible thread groups in the Nitro app, iOS Live Activity on more turn starts, and a light welcome screen."
+  ]
+}
