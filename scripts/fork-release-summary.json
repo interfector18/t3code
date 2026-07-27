@@ -1,0 +1,8 @@
+{
+  "previousRelease": "v0.1.17-nightly.20261225.114",
+  "upstreamBase": "5ef2863752fb32f91264a1e6c07d290ad2396dbf",
+  "highlights": [
+    "**Working section:** Threads in a thread group stay with their group again; in project folders, which show no groups, they move to Working like other running threads.",
+    "**Thread details:** The details card has Settle and Snooze rows (snooze presets, Wake, Un-settle), movable and hideable like the other rows."
+  ]
+}

@@ -186,6 +186,7 @@ export const make = Effect.gen(function* () {
         }
         let execTarget =
           Option.getOrUndefined(linuxDesktopEntryConfig.launcherPath) ?? process.execPath;
+        let appImageHandler = false;
         if (Option.isNone(linuxDesktopEntryConfig.launcherPath) && Option.isSome(appImagePath)) {
           const handlerPath = appImageUrlHandlerPath(
             applicationsDir,
@@ -207,6 +208,7 @@ export const make = Effect.gen(function* () {
             );
           }
           execTarget = handlerPath;
+          appImageHandler = true;
         } else if (
           Option.isNone(linuxDesktopEntryConfig.launcherPath) &&
           needsExecQuoting(process.execPath)
@@ -231,6 +233,7 @@ export const make = Effect.gen(function* () {
             execTarget,
             scheme: ElectronProtocol.getDesktopScheme(linux.isDevelopment),
             ...(iconPath === undefined ? {} : { iconPath }),
+            disableAppImageLauncher: appImageHandler,
           }),
           "utf8",
         );

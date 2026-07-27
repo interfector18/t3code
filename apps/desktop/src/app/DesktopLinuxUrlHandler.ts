@@ -83,12 +83,16 @@ export function renderUrlHandlerDesktopEntry(input: {
   readonly execTarget: string;
   readonly scheme: string;
   readonly iconPath?: string;
+  /** AppImageLauncher intercepts AppImage launches; a .deb keeps an absolute first Exec word. */
+  readonly disableAppImageLauncher?: boolean;
 }): string {
+  const launcherPrefix =
+    input.disableAppImageLauncher === true ? "env APPIMAGELAUNCHER_DISABLE=1 " : "";
   return [
     "[Desktop Entry]",
     "Type=Application",
     `Name=${escapeDesktopEntryString(input.displayName)}`,
-    `Exec=${escapeUrlHandlerExecTarget(input.execTarget)} %U`,
+    `Exec=${launcherPrefix}${escapeUrlHandlerExecTarget(input.execTarget)} %U`,
     ...(input.iconPath === undefined ? [] : [`Icon=${escapeDesktopEntryString(input.iconPath)}`]),
     "Terminal=false",
     "NoDisplay=true",
@@ -99,7 +103,7 @@ export function renderUrlHandlerDesktopEntry(input: {
 }
 
 function parseUrlHandlerExecTarget(entry: string): string | null {
-  const exec = /^Exec=(.*) %U$/mu.exec(entry)?.[1];
+  const exec = /^Exec=(?:env APPIMAGELAUNCHER_DISABLE=1 )?(.*) %U$/mu.exec(entry)?.[1];
   if (exec === undefined) return null;
   const unescaped = exec.replace(/\\([\\nrt])/gu, (_, char: string) =>
     char === "n" ? "\n" : char === "r" ? "\r" : char === "t" ? "\t" : char,
@@ -281,6 +285,7 @@ export const make = Effect.gen(function* () {
       execTarget,
       scheme,
       ...(environment.isPackaged ? { iconPath } : {}),
+      disableAppImageLauncher: execTarget === appImageHandlerPath,
     });
     // Avoid truncating the pre-ready entry while the portal may be reading it.
     const existing = yield* fileSystem
