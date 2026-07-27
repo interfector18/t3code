@@ -1,0 +1,13 @@
+{
+  "previousRelease": "v0.1.17-nightly.20261222.111",
+  "upstreamBase": "900e73d57174a8df77b94f4bd911d8082bc05cbc",
+  "highlights": [
+    "**Telemetry settings:** Settings → General → Privacy & telemetry shows telemetry as Off and locked by this build; upstream's new Minimal and Full levels cannot turn it on.",
+    "**Faster threads:** Settling, snoozing, stopping and opening long threads no longer read their whole run history, and tool calls no longer re-render the thread and composer.",
+    "**Files:** Chat file links open in a dialog on web, and right-click Copy file on desktop copies the file itself.",
+    "**Mobile:** Add and edit MCP servers from Settings → Tools, hold Cmd or Ctrl for thread jump numbers, and saved threads take about a sixth of the space.",
+    "**Database:** A Labs setting can delete old tool calls to shrink the database.",
+    "**Cursor:** The Cursor SDK is updated to 1.7.0 and runs can be cancelled while they start.",
+    "**Startup:** Linux servers no longer wait for agent scope setup or the login shell probe before starting."
+  ]
+}
