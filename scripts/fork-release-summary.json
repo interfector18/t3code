@@ -1,0 +1,12 @@
+{
+  "previousRelease": "v0.1.17-nightly.20261225.115",
+  "upstreamBase": "c2162fa9f2c7a15131bb5ab751ec116a1c351d3f",
+  "highlights": [
+    "**Faster new threads:** With Labs → Fast worktree checkout on, Linux and Windows prepare the worktree while you type, so it is ready when you press Send.",
+    "**Desktop:** Closing to the tray can keep agents running.",
+    "**Mobile settings:** Source control logins, commit, review and merge choices, default models, and worktree locations (one folder per line) and cleanup rules are now set from the phone.",
+    "**Sharing:** Settings lists threads shared through guest links and can stop sharing them.",
+    "**Chat:** A Labs toggle folds background updates once a newer reply replaces them, and agents can see usage limits when you allow it.",
+    "**Performance:** Long threads, streaming tool output, large diffs, search and sidebar lists do less work across server, web and mobile."
+  ]
+}
