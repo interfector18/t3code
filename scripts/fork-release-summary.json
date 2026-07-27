@@ -1,0 +1,11 @@
+{
+  "previousRelease": "v0.1.18-nightly.20261231.117",
+  "upstreamBase": "d7c5fdb3d61cf45af8ca3d2446e61d5d8a3a73a4",
+  "highlights": [
+    "**Agents:** Delegate a task to another project on the same machine.",
+    "**Grok Build (Cursor):** Attach images and files when steering, structured questions, review guides, goals, full-conversation forks, and approvals in restricted modes.",
+    "**Phone alerts:** Finished-turn alerts wait while you are at your computer.",
+    "**Mobile:** Settings → About shows the commit the app was built from.",
+    "**Performance:** Faster Android cold launch and reconnects with a native WebSocket, an idle Android app stays asleep, and many fewer database and Git reads around turns, subagents and shared threads."
+  ]
+}

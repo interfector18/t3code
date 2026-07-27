@@ -96,6 +96,8 @@ Consult the [internal docs](docs/README.md#internals) for unfamiliar constraints
 - For visible changes the primary agent walks the integrated flow in a real client, inspects layout and interactions, and fixes rough edges. Use `test-t3-app` or `test-t3-mobile`. Subagents never launch dev servers. Run `vp run mobile:install <ios|android> [device-id]` before Metro. Use free Replay (dev) unless the behavior requires a real provider, then choose its cheapest suitable model.
 - Before changing model-facing instructions, MCP descriptions or schemas, or generated titles, read [evals/README.md](evals/README.md) and run the relevant evals. For behavior bugs add a case that fails before the fix and passes afterward.
 
+For fork release parties, read [the fleet release gate](docs/operations/release.md#fork-release-parties-fleet-diagnostics-gate) before deployment or activation. It governs all four machines, deferred restarts, launcher regeneration, and diagnostics verification.
+
 ## Pull requests
 
 - Only open a PR when asked. "Revert it", "ship it" and "get this in" count as asking. One request, one PR unless asked to split. Check `git remote get-url origin` before forge commands and use the matching tools. See [contribution policy](CONTRIBUTING.md#one-problem).
