@@ -1,0 +1,14 @@
+{
+  "previousRelease": "v0.1.17-nightly.20261221.110",
+  "upstreamBase": "146d4b690b0a8f9b92916c4ae0b991fcd708c31e",
+  "highlights": [
+    "**Models:** Claude Opus 5.6 and Sonnet 5.6 are available.",
+    "**Connections:** Your devices connect over LAN and Tailscale without setup, a silent LAN route no longer holds back a Tailscale route that already answered, and terminals on distant machines no longer run seconds behind.",
+    "**Pull requests:** Pull requests load faster, use up to 8 times less of your GitHub rate limit, and large rewritten files no longer freeze the app.",
+    "**Faster:** Sending to long threads, queued messages, steering and storage cleanup no longer read a thread's whole history, and archive, delete, unread and group changes show at once.",
+    "**Claude:** Compaction and Tab suggestions no longer stop the agent's dev servers, and a late notice from an earlier run no longer ends a resumed agent.",
+    "**Updates:** Laptops and metered connections no longer download app updates in the background, and provider updates can install daily while T3 Code is closed.",
+    "**Files:** Typing in an open file no longer overwrites an agent's change, and Word, PowerPoint, RTF, EPUB and notebook previews show more of their content.",
+    "**Right-to-left text:** Right-to-left text reads in order by default across the app."
+  ]
+}
