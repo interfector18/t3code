@@ -62,6 +62,7 @@ describe("Spec: Onboarding, Pairing, SSH, and Direct Pairing", () => {
         label: "Studio Mac",
         httpBaseUrl: "https://studio.example.test",
         dpopEnabled: true,
+        pairingTokens: { "non-expiring-code": { nonExpiring: true } },
       });
       const attacker = Story.Host.define("env-attacker-backing", {
         label: "Attacker",
@@ -89,6 +90,12 @@ describe("Spec: Onboarding, Pairing, SSH, and Direct Pairing", () => {
       })(
         Story.Client.pair(hostA, { pairingCode: "init-code" }),
         Story.Client.awaitConnected(hostA, { minGeneration: 1 }),
+
+        // DPoP renewal needs an expiry, so a non-expiring DPoP token is refused.
+        Onboarding.expectPairBlocked(hostA, {
+          pairingCode: "non-expiring-code",
+          reason: "configuration",
+        }),
 
         // Protocol-incompatible host refuses before calling /oauth/token.
         Onboarding.expectPairBlocked(outdated, {
@@ -270,6 +277,7 @@ describe("Spec: Onboarding, Pairing, SSH, and Direct Pairing", () => {
           sessionKeyPairing: false,
           accessTokenRenewal: false,
         },
+        pairingTokens: { "legacy-code": { nonExpiring: true } },
       });
       const primaryHost = Story.Host.define("env-platform-primary", {
         label: "Local Primary",
@@ -280,7 +288,7 @@ describe("Spec: Onboarding, Pairing, SSH, and Direct Pairing", () => {
         name: "onboarding-fallbacks-and-duplicate-guards",
         hosts: [legacyHost, primaryHost],
       })(
-        // Older host without accessTokenRenewal falls back to BearerConnectionCredential.
+        // Older host without accessTokenRenewal falls back to a bearer, which may never expire.
         Story.Client.pair(legacyHost, { pairingCode: "legacy-code" }),
         Onboarding.expectStorage(legacyHost, { someCredentialTag: "BearerConnectionCredential" }),
 
