@@ -557,6 +557,12 @@ const makeWithOptions = Effect.fn("RemoteEnvironmentAuthorization.make")(functio
         Effect.provideService(HttpClient.HttpClient, httpClient),
         Effect.withSpan("environment.authorization.accessToken.exchange"),
       );
+      if (access.expires_in === undefined) {
+        return yield* new ConnectionBlockedError({
+          reason: "configuration",
+          detail: "The environment returned a non-expiring DPoP token, which is not supported.",
+        });
+      }
       const issuedAt = yield* Clock.currentTimeMillis;
       const token = new TokenStore.RemoteDpopAccessToken({
         environmentId: descriptor.environmentId,
@@ -609,6 +615,12 @@ const makeWithOptions = Effect.fn("RemoteEnvironmentAuthorization.make")(functio
         dpopProof,
         clientMetadata: presentation.metadata,
       });
+      if (access.expires_in === undefined) {
+        return yield* new ConnectionBlockedError({
+          reason: "configuration",
+          detail: "The environment returned a non-expiring DPoP token, which is not supported.",
+        });
+      }
       const token = new TokenStore.RemoteDpopAccessToken({
         ...approved,
         label: descriptor.label,
@@ -888,6 +900,12 @@ const makeWithOptions = Effect.fn("RemoteEnvironmentAuthorization.make")(functio
           Effect.provideService(HttpClient.HttpClient, httpClient),
           Effect.withSpan("environment.authorization.directRenewal"),
         );
+        if (access.expires_in === undefined) {
+          return yield* new ConnectionBlockedError({
+            reason: "configuration",
+            detail: "The environment returned a non-expiring DPoP token, which is not supported.",
+          });
+        }
         const renewed = new DpopConnectionCredential({
           accessToken: access.access_token,
           expiresAtEpochMs: (yield* Clock.currentTimeMillis) + access.expires_in * 1_000,
