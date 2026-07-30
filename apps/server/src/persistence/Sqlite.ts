@@ -20,6 +20,7 @@ import {
 import { missingDatabaseError } from "./databaseMigrationHead.ts";
 import { initializeV2Database } from "./initializeV2Database.ts";
 import * as ServerConfig from "../config.ts";
+import * as AuthNonExpiringSessions from "./ManualMigrations/AuthNonExpiringSessions.ts";
 import * as ServerOwnership from "../serverOwnership.ts";
 
 export const WAL_SIZE_LIMIT_BYTES = 128 * 1024 * 1024;
@@ -81,6 +82,7 @@ const runMigrationsAsOwner = Effect.fn("SqlitePersistence.runMigrationsAsOwner")
   if (tables[0]?.count === 0) yield* sql`PRAGMA auto_vacuum = INCREMENTAL;`;
   yield* sql`PRAGMA journal_mode = WAL;`;
   yield* runMigrations();
+  yield* AuthNonExpiringSessions.migrate;
 }, Effect.scoped);
 
 /**
@@ -109,7 +111,7 @@ const makeLayerSetup = <E, R>(
       // App crashes lose nothing; OS crashes or power loss can roll back post-checkpoint commits without corruption.
       yield* sql`PRAGMA synchronous = NORMAL;`;
       if (cli) {
-        if (latest < BUILD_MIGRATION_HEAD) {
+        if (latest < BUILD_MIGRATION_HEAD || (yield* AuthNonExpiringSessions.hasPending)) {
           yield* sql`PRAGMA temp_store = FILE;`;
           yield* migrate;
         } else {
@@ -128,7 +130,7 @@ const makeLayerSetup = <E, R>(
         yield* sql`PRAGMA checkpoint_fullfsync = ON;`;
         // PASSIVE checkpoints retain peak WAL size until the last connection closes.
         yield* sql.unsafe(`PRAGMA journal_size_limit = ${WAL_SIZE_LIMIT_BYTES};`);
-        if (latest < BUILD_MIGRATION_HEAD) {
+        if (latest < BUILD_MIGRATION_HEAD || (yield* AuthNonExpiringSessions.hasPending)) {
           // Index builds sort the entire history. Let SQLite spill to disk on the writer worker.
           yield* sql`PRAGMA temp_store = FILE;`;
           yield* migrate;
@@ -147,7 +149,9 @@ const makeLayerSetup = <E, R>(
     }).pipe(Effect.withSpan("Sqlite.setup")),
   );
 
-const layerSetup = makeLayerSetup(runMigrations());
+const layerSetup = makeLayerSetup(
+  runMigrations().pipe(Effect.andThen(AuthNonExpiringSessions.migrate)),
+);
 
 const makeLayerFromPath = <E, R>(
   makeSetup: (dbPath: string) => Layer.Layer<never, E, R>,

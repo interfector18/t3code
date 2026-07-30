@@ -525,11 +525,13 @@ export const CreatePairingLink = memo(function CreatePairingLink({
   ]);
   const selectedScopes = selectedPairingScopes(pairingScopes, delegatableScopes);
   const [isCreatingPairingLink, setIsCreatingPairingLink] = useState(false);
+  const [neverExpireClientSession, setNeverExpireClientSession] = useState(false);
 
   const handlePairingDialogOpenChange = (open: boolean) => {
     setDialogOpen(open);
     if (!open) {
       pairingDialogSessionRef.current += 1;
+      setNeverExpireClientSession(false);
       setPairingLabel("");
       setPairingScopes(pairingScopePreset("standard", delegatableScopes));
     }
@@ -547,7 +549,11 @@ export const CreatePairingLink = memo(function CreatePairingLink({
     const trimmedLabel = pairingLabel.trim();
     const result = await createPairingCredential({
       environmentId,
-      input: { ...(trimmedLabel ? { label: trimmedLabel } : {}), scopes: selectedScopes },
+      input: {
+        ...(trimmedLabel ? { label: trimmedLabel } : {}),
+        scopes: selectedScopes,
+        sessionExpiration: neverExpireClientSession ? "never" : "default",
+      },
     });
     if (result._tag === "Success") {
       const watched = dialogSession === pairingDialogSessionRef.current;
@@ -704,6 +710,25 @@ export const CreatePairingLink = memo(function CreatePairingLink({
                 </p>
               ) : null}
             </section>
+            <label className="flex cursor-pointer items-start gap-3 rounded-lg border border-input bg-muted/25 px-3 py-2.5">
+              <Checkbox
+                className="mt-0.5"
+                checked={neverExpireClientSession}
+                disabled={isCreatingPairingLink}
+                onCheckedChange={(checked) => setNeverExpireClientSession(checked === true)}
+              />
+              <span className="min-w-0">
+                <span className="block text-xs font-medium text-foreground">
+                  <T>Never expire this client session</T>
+                </span>
+                <span className="block text-xs leading-snug text-muted-foreground">
+                  <T>
+                    The one-time pairing link still expires after five minutes. The paired client
+                    stays authorized until you revoke it.
+                  </T>
+                </span>
+              </span>
+            </label>
           </DialogPanel>
           <DialogFooter variant="bare">
             <Button
