@@ -6,6 +6,7 @@ import {
   type AuthClientMetadata,
   type AuthClientSession,
   type AuthEnvironmentScope,
+  type AuthSessionExpiration,
   type ServerAuthSessionMethod,
 } from "@t3tools/contracts/auth";
 import { AuthSessionId } from "@t3tools/contracts/baseSchemas";
@@ -48,7 +49,7 @@ export interface IssuedSession {
   readonly token: string;
   readonly method: ServerAuthSessionMethod;
   readonly client: AuthClientMetadata;
-  readonly expiresAt: DateTime.DateTime;
+  readonly expiresAt: DateTime.DateTime | null;
   readonly scopes: ReadonlyArray<AuthEnvironmentScope>;
   readonly proofKeyThumbprint?: string;
 }
@@ -58,7 +59,7 @@ export interface VerifiedSession {
   readonly token: string;
   readonly method: ServerAuthSessionMethod;
   readonly client: AuthClientMetadata;
-  readonly expiresAt?: DateTime.DateTime;
+  readonly expiresAt: DateTime.DateTime | null;
   readonly subject: string;
   readonly scopes: ReadonlyArray<AuthEnvironmentScope>;
   readonly proofKeyThumbprint?: string;
@@ -161,7 +162,7 @@ export class InvalidSessionExpirationClaimError extends Schema.TaggedError<Inval
   "InvalidSessionExpirationClaimError",
   {
     sessionId: AuthSessionId,
-    expirationClaim: Schema.Number,
+    expirationClaim: Schema.optional(Schema.Number),
   },
 ) {
   override get message(): string {
@@ -405,6 +406,7 @@ export class SessionStore extends Context.Service<
     readonly legacyCookieName: string | undefined;
     readonly issue: (input?: {
       readonly ttl?: Duration.Duration;
+      readonly expiration?: AuthSessionExpiration;
       readonly subject?: string;
       readonly method?: ServerAuthSessionMethod;
       readonly scopes?: ReadonlyArray<AuthEnvironmentScope>;
@@ -510,7 +512,7 @@ const SessionClaims = Schema.Struct({
   /** Signed, so only sessions issued as renewable can renew. */
   rnw: Schema.optionalKey(Schema.Literal(1)),
   iat: Schema.Number,
-  exp: Schema.Number,
+  exp: Schema.optionalKey(Schema.Number),
 });
 type SessionClaims = typeof SessionClaims.Type;
 
@@ -632,7 +634,11 @@ const make = Effect.gen(function* () {
     const connectedSessions = yield* Ref.get(connectedSessionsRef);
     const connected = connectedSessions.has(row.value.sessionId);
     const now = yield* DateTime.now;
-    if (!connected && row.value.expiresAt.epochMilliseconds <= now.epochMilliseconds) {
+    if (
+      !connected &&
+      row.value.expiresAt !== null &&
+      row.value.expiresAt.epochMilliseconds <= now.epochMilliseconds
+    ) {
       return Option.none<AuthClientSession>();
     }
     return Option.some(
@@ -739,12 +745,16 @@ const make = Effect.gen(function* () {
           .pipe(Effect.mapError((cause) => new SessionCredentialIssueError({ cause }))),
       );
       const issuedAt = yield* DateTime.now;
-      const expiresAt = DateTime.add(issuedAt, {
-        milliseconds: Duration.toMillis(input?.ttl ?? DEFAULT_SESSION_TTL),
-      });
-      const sessionExpiresAt = input?.renewalWindow
-        ? DateTime.add(issuedAt, { milliseconds: Duration.toMillis(input.renewalWindow) })
-        : expiresAt;
+      const expiresAt =
+        input?.expiration === "never"
+          ? null
+          : DateTime.add(issuedAt, {
+              milliseconds: Duration.toMillis(input?.ttl ?? DEFAULT_SESSION_TTL),
+            });
+      const sessionExpiresAt =
+        expiresAt !== null && input?.renewalWindow
+          ? DateTime.add(issuedAt, { milliseconds: Duration.toMillis(input.renewalWindow) })
+          : expiresAt;
       const claims: SessionClaims = {
         v: 1,
         kind: "session",
@@ -757,7 +767,7 @@ const make = Effect.gen(function* () {
         ...(input?.peerLink === true ? { plk: 1 as const } : {}),
         ...(input?.renewalWindow ? { rnw: 1 as const } : {}),
         iat: issuedAt.epochMilliseconds,
-        exp: expiresAt.epochMilliseconds,
+        ...(expiresAt === null ? {} : { exp: expiresAt.epochMilliseconds }),
       };
 
       const token = yield* signClaims(claims);
@@ -824,7 +834,7 @@ const make = Effect.gen(function* () {
         token,
         method: claims.method,
         client,
-        expiresAt: expiresAt,
+        expiresAt,
         scopes: claims.scopes,
         ...(claims.jkt ? { proofKeyThumbprint: claims.jkt } : {}),
       } satisfies IssuedSession;
@@ -852,7 +862,10 @@ const make = Effect.gen(function* () {
           });
         }
         const observedAt = yield* DateTime.now;
-        if (row.value.expiresAt.epochMilliseconds <= observedAt.epochMilliseconds) {
+        if (
+          row.value.expiresAt !== null &&
+          row.value.expiresAt.epochMilliseconds <= observedAt.epochMilliseconds
+        ) {
           return yield* new SessionTokenExpiredError({
             sessionId: devAuth.sessionId,
             expiresAt: row.value.expiresAt,
@@ -882,18 +895,6 @@ const make = Effect.gen(function* () {
         Effect.mapError((cause) => new InvalidSessionTokenPayloadError({ cause })),
       );
 
-      const observedAt = yield* DateTime.now;
-      const expiresAt = DateTime.make(claims.exp);
-      if (Option.isNone(expiresAt)) {
-        return yield* new InvalidSessionExpirationClaimError({
-          sessionId: claims.sid,
-          expirationClaim: claims.exp,
-        });
-      }
-      // A peer link's session renews while it is used and its token is never
-      // reissued, so the session row holds its deadline, not the token.
-      const rowHoldsDeadline = claims.plk === 1;
-
       const row = yield* authSessions
         .getById({ sessionId: claims.sid })
         .pipe(
@@ -910,19 +911,35 @@ const make = Effect.gen(function* () {
           revokedAt: row.value.revokedAt,
         });
       }
-      if (!rowHoldsDeadline && claims.exp <= observedAt.epochMilliseconds) {
-        return yield* new SessionTokenExpiredError({
-          sessionId: claims.sid,
-          expiresAt: expiresAt.value,
-          observedAt,
-        });
-      }
-      if (row.value.expiresAt.epochMilliseconds <= observedAt.epochMilliseconds) {
-        return yield* new SessionTokenExpiredError({
-          sessionId: claims.sid,
-          expiresAt: row.value.expiresAt,
-          observedAt,
-        });
+      const observedAt = yield* DateTime.now;
+      const rowHoldsDeadline = claims.plk === 1;
+      let expiresAt = row.value.expiresAt;
+      if (row.value.expiresAt !== null) {
+        if (claims.exp === undefined) {
+          return yield* new InvalidSessionExpirationClaimError({ sessionId: claims.sid });
+        }
+        const claimedExpiresAt = DateTime.make(claims.exp);
+        if (Option.isNone(claimedExpiresAt)) {
+          return yield* new InvalidSessionExpirationClaimError({
+            sessionId: claims.sid,
+            expirationClaim: claims.exp,
+          });
+        }
+        if (!rowHoldsDeadline && claims.exp <= observedAt.epochMilliseconds) {
+          return yield* new SessionTokenExpiredError({
+            sessionId: claims.sid,
+            expiresAt: claimedExpiresAt.value,
+            observedAt,
+          });
+        }
+        if (row.value.expiresAt.epochMilliseconds <= observedAt.epochMilliseconds) {
+          return yield* new SessionTokenExpiredError({
+            sessionId: claims.sid,
+            expiresAt: row.value.expiresAt,
+            observedAt,
+          });
+        }
+        if (!rowHoldsDeadline) expiresAt = DateTime.toUtc(claimedExpiresAt.value);
       }
 
       return {
@@ -930,7 +947,7 @@ const make = Effect.gen(function* () {
         token,
         method: claims.method,
         client: toClientMetadata(row.value.client),
-        expiresAt: rowHoldsDeadline ? row.value.expiresAt : expiresAt.value,
+        expiresAt,
         subject: claims.sub,
         scopes: row.value.scopes,
         ...(claims.jkt ? { proofKeyThumbprint: claims.jkt } : {}),
@@ -958,7 +975,10 @@ const make = Effect.gen(function* () {
       });
     }
     const observedAt = yield* DateTime.now;
-    if (row.value.expiresAt.epochMilliseconds <= observedAt.epochMilliseconds) {
+    if (
+      row.value.expiresAt !== null &&
+      row.value.expiresAt.epochMilliseconds <= observedAt.epochMilliseconds
+    ) {
       return yield* new SessionTokenExpiredError({
         sessionId,
         expiresAt: row.value.expiresAt,
@@ -980,7 +1000,7 @@ const make = Effect.gen(function* () {
       if (!extended) {
         const row = yield* authSessions.getById({ sessionId });
         return Option.filter(
-          Option.map(row, (current) => current.expiresAt),
+          Option.flatMap(row, (current) => Option.fromNullishOr(current.expiresAt)),
           (current) =>
             Option.exists(row, (session) => session.revokedAt === null) &&
             DateTime.isGreaterThan(current, now),
@@ -1030,6 +1050,9 @@ const make = Effect.gen(function* () {
         });
       }
       const now = yield* DateTime.now;
+      if (row.value.expiresAt === null) {
+        return yield* new SessionTokenNotRenewableError({ sessionId: claims.sid });
+      }
       if (row.value.expiresAt.epochMilliseconds <= now.epochMilliseconds) {
         return yield* new SessionTokenExpiredError({
           sessionId: claims.sid,
@@ -1166,7 +1189,10 @@ const make = Effect.gen(function* () {
         revokedAt: row.value.revokedAt,
       });
     }
-    if (row.value.expiresAt.epochMilliseconds <= observedAt.epochMilliseconds) {
+    if (
+      row.value.expiresAt !== null &&
+      row.value.expiresAt.epochMilliseconds <= observedAt.epochMilliseconds
+    ) {
       return yield* new WebSocketSessionExpiredError({
         sessionId: claims.sid,
         expiresAt: row.value.expiresAt,
@@ -1338,16 +1364,22 @@ const make = Effect.gen(function* () {
           const currentRow = rows.at(-1);
           if (currentRow !== undefined && Option.isSome(currentRow)) current = currentRow.value;
           const now = yield* DateTime.now;
-          const remaining = current.expiresAt.epochMilliseconds - now.epochMilliseconds;
+          const remaining =
+            current.expiresAt === null
+              ? Number.POSITIVE_INFINITY
+              : current.expiresAt.epochMilliseconds - now.epochMilliseconds;
           if (remaining > 0) {
-            yield* Effect.raceFirst(nextRemoval, Effect.sleep(Duration.millis(remaining)));
+            if (current.expiresAt === null) yield* nextRemoval;
+            else yield* Effect.raceFirst(nextRemoval, Effect.sleep(Duration.millis(remaining)));
             continue;
           }
           // A renewal can land between the read above and the clock sample.
           const latest = yield* readRow(current.sessionId);
           if (
             Option.isSome(latest) &&
-            latest.value.expiresAt.epochMilliseconds > current.expiresAt.epochMilliseconds
+            (latest.value.expiresAt === null ||
+              (current.expiresAt !== null &&
+                latest.value.expiresAt.epochMilliseconds > current.expiresAt.epochMilliseconds))
           ) {
             current = latest.value;
             continue;
