@@ -136,7 +136,11 @@ export const make = Effect.gen(function* () {
           ),
         );
         const refreshAtMs =
-          (yield* Clock.currentTimeMillis) + session.expires_in * 1_000 - BEARER_REFRESH_SKEW_MS;
+          session.expires_in === undefined
+            ? Number.POSITIVE_INFINITY
+            : (yield* Clock.currentTimeMillis) +
+              session.expires_in * 1_000 -
+              BEARER_REFRESH_SKEW_MS;
         yield* Ref.set(tokenRef, Option.some({ token: session.access_token, refreshAtMs }));
         return session.access_token;
       }),

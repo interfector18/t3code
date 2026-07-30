@@ -3228,7 +3228,7 @@ it.effect("releases only the claims on the box that a readable parent here has n
       const there = (yield* Ref.get(core))!;
       const claimed = ThreadId.make("thread:claimed");
       const linkExpiry = b.linkedSessions.pipe(
-        Effect.map((sessions) => sessions[0]?.expiresAt.epochMilliseconds),
+        Effect.map((sessions) => sessions[0]?.expiresAt?.epochMilliseconds),
       );
       // Recovery opens the idle link's session and leaves its expiry alone. Delegating over
       // that session renews it.
