@@ -300,7 +300,10 @@ export interface FakeHostOptions {
   readonly acceptedBearerTokens?: ReadonlyArray<string>;
   /** Accepted pairing tokens -> issued scopes & credential mode. */
   readonly pairingTokens?: Readonly<
-    Record<string, { readonly scopes?: ReadonlyArray<AuthEnvironmentScope> }>
+    Record<
+      string,
+      { readonly scopes?: ReadonlyArray<AuthEnvironmentScope>; readonly nonExpiring?: boolean }
+    >
   >;
   readonly defaultScopes?: ReadonlyArray<AuthEnvironmentScope>;
   readonly dpopEnabled?: boolean;
@@ -679,7 +682,7 @@ export const makeFakeHost = Effect.fn("ClientTestkit.makeFakeHost")(function* (
           access_token: issuedToken,
           issued_token_type: "urn:ietf:params:oauth:token-type:access_token",
           token_type: tokenType,
-          expires_in: 3_600,
+          ...(pairingConfig?.nonExpiring === true ? {} : { expires_in: 3_600 }),
           scope: scopes.join(" "),
         });
       }

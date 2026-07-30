@@ -62,7 +62,7 @@ export interface AccessClientSession {
   readonly method: ServerAuthSessionMethod;
   readonly client: AuthClientMetadata;
   readonly issuedAt: string;
-  readonly expiresAt: string;
+  readonly expiresAt: string | null;
   readonly lastConnectedAt: string | null;
   readonly connected: boolean;
   readonly current: boolean;
@@ -106,7 +106,8 @@ function toAccessClientSession(clientSession: AuthClientSession): AccessClientSe
     ...clientSession,
     scopes: clientSession.permissions ?? clientSession.scopes,
     issuedAt: DateTime.formatIso(clientSession.issuedAt),
-    expiresAt: DateTime.formatIso(clientSession.expiresAt),
+    expiresAt:
+      clientSession.expiresAt === null ? null : DateTime.formatIso(clientSession.expiresAt),
     lastConnectedAt:
       clientSession.lastConnectedAt === null
         ? null
