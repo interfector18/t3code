@@ -1333,6 +1333,7 @@ export function buildThreadListItems(input: {
     queuedThreadKeys: input.queuedThreadKeys?.size ? input.queuedThreadKeys : undefined,
     workingShelfEnabled,
     sortActiveBySend: projectFolders !== null,
+    groupsHidden: projectFolders !== null,
     isWorking: input.isWorking,
     inboxReturnAt: input.inboxReturnAt,
     sortSettled: sortSettledThreadsReusingLast,

@@ -27,6 +27,7 @@ import {
   type ThreadDetailsUsageInput,
 } from "./ThreadDetailsUsage";
 import { ThreadDetailsTasks } from "./ThreadDetailsTasks";
+import { ThreadDetailsTriage } from "./ThreadDetailsTriage";
 import type { TaskListPlan } from "../../session-logic";
 import { ThreadDetailsItemsMenuItems } from "./ThreadDetailsItemsMenu";
 import {
@@ -231,6 +232,10 @@ export function ThreadDetailsPanel(props: ThreadDetailsPanelProps) {
           showGitControls: props.offersWorkspaceModes,
         } satisfies ComponentProps<typeof BranchToolbar>;
         const blocks: Record<ThreadDetailsBlockId, ReactNode> = {
+          triage:
+            props.isServerThread && !props.draftId && visible.triage ? (
+              <ThreadDetailsTriage threadRef={activeThreadRef} />
+            ) : null,
           environment: show.environment ? (
             <BranchToolbar
               {...runContextProps}
