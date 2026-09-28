@@ -198,6 +198,8 @@ import {
   ADD_PROJECT_SCOPE_ITEM_VALUE,
   filterSidebarProjectScopeItems,
   firstValidTimestampMs,
+  resolveSidebarWorkingShelfEnabled,
+  projectFolderSnoozeTargets,
   isSidebarNestedLinkClick,
   isTrailingDoubleClick,
   orderItemsByPreferredIds,
@@ -468,9 +470,13 @@ function useSidebarThreads(input: {
     keepEmptyFolders: keepEmpty,
   } = input;
   const shelfRouteThreadKey = routeRowThreadKey === departingThreadKey ? null : routeRowThreadKey;
-  // Folders already separate the work, so boring mode has no Working shelf.
-  const workingShelfEnabled =
-    useClientSettings((s) => s.sidebarWorkingShelfEnabled) && folderGroups === null;
+  const workingShelfSetting = useClientSettings((s) => s.sidebarWorkingShelfEnabled);
+  const hideWorkingFolderThreads = useClientSettings((s) => s.boringSidebarHideWorkingThreads);
+  const workingShelfEnabled = resolveSidebarWorkingShelfEnabled(
+    workingShelfSetting,
+    folderGroups !== null,
+    hideWorkingFolderThreads,
+  );
   const inboxReturnsVersion = useSyncExternalStore(
     inboxReturns.subscribe,
     inboxReturns.getSnapshot,
@@ -1060,6 +1066,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
     { open: false, query: "" },
   );
   const projectScopeFilter = useComboboxFilter();
+  const projectScopeTriggerRef = useRef<HTMLButtonElement>(null);
   const allProjectSnapshotsReady = useAllEnvironmentProjectSnapshotsReady();
   const allProjectConfigsReady = useAtomValue(environmentProjects.projectConfigsReadyAtom);
   // Safari may click after Ctrl+click opens settings; suppress that selection until the picker reopens.
@@ -1189,12 +1196,6 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
   });
   const projectScopeKeys = revealWidensScope ? [] : chosenProjectScopeKeys;
   const projectScopeKey = projectScopeKeys.length === 0 ? null : projectScopeKeys.join("\n");
-  const toggleProjectScopeKey = (key: string) =>
-    setProjectScopeKeys(
-      projectScopeKeys.includes(key)
-        ? projectScopeKeys.filter((candidate) => candidate !== key)
-        : [...projectScopeKeys, key],
-    );
   // The widened scope outlives the reveal, so it is written back to the persisted
   // scope. Route changes arrive from history, links and the palette, and only this
   // component holds the project groups that decide a widening, so no single
@@ -1221,11 +1222,9 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
     (item) => item.value,
     projectScopeMenuState.open,
   );
-  const selectedProjectScopeItem =
-    projectScopeKeys.length > 1
-      ? null
-      : (projectScopeItems.find((item) => item.value === (projectScopeKeys[0] ?? "all")) ??
-        projectScopeItems.find((item) => item.value === "all")!);
+  const selectedProjectScopeItems = projectScopeItems.filter((item) =>
+    projectScopeKeys.includes(item.value),
+  );
   const filteredProjectScopeItems = filterSidebarProjectScopeItems({
     items: projectScopeItems,
     query: projectScopeMenuState.query,
@@ -1314,52 +1313,6 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
     const target = entry?.targetProject ?? group;
     void handleNewThread(scopeProjectRef(target.environmentId, target.id));
   });
-  const handleProjectFolderContextMenu = useStableCallback(
-    (
-      group: SidebarProjectSnapshot,
-      position: { x: number; y: number },
-      source: ContextMenuSource,
-    ) => {
-      const api = readLocalApi();
-      if (!api) return;
-      void (async () => {
-        const clicked = await settlePromise(() =>
-          api.contextMenu.show(
-            [
-              { id: "new-thread", label: gt`New thread` },
-              { id: "copy-path", label: gt`Copy path` },
-              ...(canPinProject(group)
-                ? [
-                    group.pinned
-                      ? { id: "unpin", label: gt`Unpin project`, icon: "pin-off" }
-                      : { id: "pin", label: gt`Pin project`, icon: "pin" },
-                  ]
-                : []),
-              { id: "project-settings", label: gt`Project settings`, icon: "settings" },
-            ],
-            position,
-            source,
-          ),
-        );
-        if (clicked._tag === "Failure") return;
-        switch (clicked.value) {
-          case "new-thread":
-            startThreadInProjectFolder(group);
-            return;
-          case "copy-path":
-            copyPathToClipboard(group.workspaceRoot, { path: group.workspaceRoot });
-            return;
-          case "pin":
-          case "unpin":
-            setProjectGroupPinned(group, clicked.value === "pin");
-            return;
-          case "project-settings":
-            openProjectSettings(group);
-            return;
-        }
-      })();
-    },
-  );
 
   const {
     workingShelfEnabled,
@@ -2390,6 +2343,115 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
     },
   );
 
+  const handleProjectFolderContextMenu = useStableCallback(
+    (
+      group: SidebarProjectSnapshot,
+      position: { x: number; y: number },
+      source: ContextMenuSource,
+      snoozeOnly = false,
+    ) => {
+      const api = readLocalApi();
+      if (!api) return;
+      void (async () => {
+        const menuNow = new Date();
+        const candidates = [...pinnedThreads, ...activeThreads, ...workingThreads];
+        const targets = projectFolderSnoozeTargets(
+          candidates,
+          group.memberProjectRefs,
+          menuNow.toISOString(),
+        );
+        const presets = resolveSnoozePresets(menuNow, timestampFormat, group.environmentId);
+        const snoozeItems = [
+          ...presets.map((preset) => ({
+            id: `snooze:${preset.id}`,
+            label: `${preset.label} (${preset.whenLabel})`,
+          })),
+          { id: "snooze:custom", label: gt`Custom…`, separatorBefore: presets.length > 0 },
+        ];
+        const clicked = await settlePromise(() =>
+          api.contextMenu.show(
+            snoozeOnly
+              ? snoozeItems.map((item) => ({
+                  ...item,
+                  disabled: targets.length === 0 || !canOperateThreads(targets),
+                }))
+              : [
+                  { id: "new-thread", label: gt`New thread` },
+                  {
+                    id: "snooze-project",
+                    label: gt`Snooze idle threads (${{ count: targets.length }})`,
+                    disabled: targets.length === 0 || !canOperateThreads(targets),
+                    children: snoozeItems,
+                  },
+                  { id: "copy-path", label: gt`Copy path` },
+                  ...(canPinProject(group)
+                    ? [
+                        group.pinned
+                          ? { id: "unpin", label: gt`Unpin project`, icon: "pin-off" }
+                          : { id: "pin", label: gt`Pin project`, icon: "pin" },
+                      ]
+                    : []),
+                  { id: "project-settings", label: gt`Project settings`, icon: "settings" },
+                ],
+            position,
+            source,
+          ),
+        );
+        if (clicked._tag === "Failure") return;
+        if (clicked.value?.startsWith("snooze:")) {
+          const preset =
+            clicked.value === "snooze:custom"
+              ? await requestCustomSnooze()
+              : pickSnoozePreset(
+                  presets,
+                  clicked.value.slice("snooze:".length),
+                  timestampFormat,
+                  group.environmentId,
+                );
+          if (!preset) return;
+          const current = candidates.flatMap((thread) => {
+            const latest = threadByKeyRef.current.get(
+              scopedThreadKey(scopeThreadRef(thread.environmentId, thread.id)),
+            );
+            return latest ? [latest] : [];
+          });
+          const eligible = projectFolderSnoozeTargets(
+            current,
+            group.memberProjectRefs,
+            new Date().toISOString(),
+          );
+          if (!checkThreadOperations(eligible)) return;
+          const coSnoozingKeys = new Set(
+            eligible.map((thread) =>
+              scopedThreadKey(scopeThreadRef(thread.environmentId, thread.id)),
+            ),
+          );
+          for (const thread of eligible) {
+            attemptSnooze(scopeThreadRef(thread.environmentId, thread.id), preset, {
+              coSnoozingKeys,
+            });
+          }
+          return;
+        }
+        switch (clicked.value) {
+          case "new-thread":
+            startThreadInProjectFolder(group);
+            return;
+          case "copy-path":
+            copyPathToClipboard(group.workspaceRoot, { path: group.workspaceRoot });
+            return;
+          case "pin":
+          case "unpin":
+            setProjectGroupPinned(group, clicked.value === "pin");
+            return;
+          case "project-settings":
+            openProjectSettings(group);
+            return;
+        }
+      })();
+    },
+  );
+
   const handleMultiSelectContextMenu = useStableCallback(
     async (position: { x: number; y: number }, source: ContextMenuSource) => {
       const api = readLocalApi();
@@ -3177,6 +3239,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
               hasProjects={projectGroups.length > 0}
               projectScope={
                 <Combobox
+                  multiple
                   items={projectScopeItems}
                   filteredItems={filteredProjectScopeItems}
                   autoHighlight
@@ -3191,31 +3254,27 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                   onItemHighlighted={(item) => {
                     highlightedProjectScopeKeyRef.current = item?.value ?? null;
                   }}
-                  value={selectedProjectScopeItem}
-                  onValueChange={(item, eventDetails) => {
+                  value={selectedProjectScopeItems}
+                  onValueChange={(items, eventDetails) => {
                     if (suppressNextScopeChangeRef.current) {
                       suppressNextScopeChangeRef.current = false;
+                      eventDetails.cancel();
                       return;
                     }
-                    if (!item) return;
-                    if (item.value === ADD_PROJECT_SCOPE_ITEM_VALUE) {
+                    if (items.some((item) => item.value === ADD_PROJECT_SCOPE_ITEM_VALUE)) {
+                      eventDetails.cancel();
                       dispatchProjectScopeMenu({ type: "open-changed", open: false });
                       openAddProjectCommandPalette();
-                    } else if (item.value === "all") {
-                      setProjectScopeKeys([]);
-                    } else if (
-                      eventDetails.event instanceof MouseEvent &&
-                      eventDetails.event.shiftKey
-                    ) {
-                      // Canceling skips Base UI's commit, which would freeze the search query, and its close.
+                    } else if (items.some((item) => item.value === "all")) {
                       eventDetails.cancel();
-                      toggleProjectScopeKey(item.value);
+                      setProjectScopeKeys([]);
                     } else {
-                      setProjectScopeKeys([item.value]);
+                      setProjectScopeKeys(items.map((item) => item.value));
                     }
                   }}
                 >
                   <ComboboxTrigger
+                    ref={projectScopeTriggerRef}
                     render={
                       <SidebarHeaderIconButton
                         label={
@@ -3266,6 +3325,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                   </ComboboxTrigger>
                   {/* Refocusing the trigger after a pointer close shows its focus ring and opens its tooltip. */}
                   <ComboboxPopup
+                    anchor={projectScopeTriggerRef}
                     align="start"
                     collisionAvoidance={{ side: "flip", align: "shift" }}
                     className="w-[min(18rem,var(--available-width))] overflow-hidden"
@@ -3298,12 +3358,6 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                           return;
                         }
                         if (event.ctrlKey || event.altKey || event.metaKey) return;
-                        if (event.shiftKey && event.key === "Enter") {
-                          if (!project) return;
-                          event.preventDefault();
-                          toggleProjectScopeKey(project.projectKey);
-                          return;
-                        }
                         if (
                           event.key !== "ContextMenu" &&
                           !(event.shiftKey && event.key === "F10")
@@ -3344,7 +3398,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                             hideIndicator
                             value={item}
                             aria-selected={isSelected}
-                            // The icon badge marks selection; Base UI's single value would shade one row.
+                            // Use the icon badge to mark selection.
                             data-selected={undefined}
                             onContextMenu={(event) => {
                               if (project) handleProjectSettings(event, project);
@@ -3738,6 +3792,9 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                               onToggle={toggleProjectFolder}
                               onNewThread={startThreadInProjectFolder}
                               onContextMenu={handleProjectFolderContextMenu}
+                              onSnooze={(group, position) =>
+                                handleProjectFolderContextMenu(group, position, "mouse", true)
+                              }
                             />,
                           );
                           for (const thread of folder.threads) {
