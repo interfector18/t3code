@@ -211,6 +211,8 @@ export interface PartitionThreadListInput<T extends PartitionableThread> {
   readonly workingShelfEnabled?: boolean | undefined;
   /** Boring mode: sort active threads by user's latest message instead of order key. */
   readonly sortActiveBySend?: boolean | undefined;
+  /** Project folders draw no group headings, so grouped threads may wait in Working. */
+  readonly groupsHidden?: boolean | undefined;
   readonly isWorking?: ((thread: T) => boolean) | undefined;
   readonly inboxReturnAt?: ((thread: T) => number | undefined) | undefined;
   readonly sortSettled?: ((threads: readonly T[]) => readonly T[]) | undefined;
@@ -273,13 +275,13 @@ export function partitionThreadList<T extends PartitionableThread>(
       snoozed: isSnoozed,
       settled: isSettled,
       pinned: isPinned,
-      // A group stays in place while its members work, so its threads never wait in Working.
+      // A shown group stays in place while its members work, so its threads never wait in Working.
       working:
         !isSnoozed &&
         !isSettled &&
         !isPinned &&
         workingShelfEnabled &&
-        !thread.group &&
+        (input.groupsHidden === true || !thread.group) &&
         checkWorking(thread),
     });
     pushToSection(section, thread, pinned, active, working, snoozed, settled);

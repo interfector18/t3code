@@ -42,4 +42,20 @@ describe("partitionThreadList", () => {
       "late",
     ]);
   });
+
+  it("keeps working group members with their group unless project folders hide groups", () => {
+    const grouped = { ...shell("grouped", null), group: { id: "g", name: "Group" } };
+    const threads = [grouped, shell("solo", null)] as EnvironmentThreadShell[];
+    const working = (groupsHidden: boolean) =>
+      partitionThreadList({
+        threads,
+        now: "2026-04-10T12:00:00.000Z",
+        workingShelfEnabled: true,
+        groupsHidden,
+        isWorking: () => true,
+      }).workingThreads.map((thread) => thread.id);
+
+    expect(working(false)).toEqual(["solo"]);
+    expect(working(true).toSorted()).toEqual(["grouped", "solo"]);
+  });
 });
