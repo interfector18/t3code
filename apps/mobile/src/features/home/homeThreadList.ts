@@ -1,6 +1,5 @@
 export {
   buildHomeProjectScopes,
-  findHomeProjectScope,
   homeProjectDisplayNamesByKey,
   homeProjectIconFallbacksByKey,
   resolveHomeProjectFilterScope,

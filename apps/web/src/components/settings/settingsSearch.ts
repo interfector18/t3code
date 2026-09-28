@@ -653,6 +653,14 @@ const SETTINGS_ROWS = [
     ],
   },
   {
+    id: "boring-sidebar-hide-working",
+    title: msg("Hide working threads in project folders"),
+    to: "/settings/general",
+    // Shown inside the boring sidebar row only while it is on, so search lands on the parent.
+    targetId: "boring-sidebar",
+    searchTerms: [msg("boring sidebar hide running monitoring active threads project folders")],
+  },
+  {
     id: "guest-links",
     title: msg("Guest links"),
     to: "/settings/labs",
@@ -1856,6 +1864,7 @@ const SETTINGS_SUBSECTIONS = {
       "working-shelf",
       "boring-sidebar",
       "boring-sidebar-multiline",
+      "boring-sidebar-hide-working",
     ],
   },
   confirmations: {
