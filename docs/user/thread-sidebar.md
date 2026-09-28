@@ -64,7 +64,11 @@ Mobile shows groups. Create and edit them on web or desktop. Threads on a machin
 
 ### Group threads by project (beta)
 
-Enable **Settings → Labs → Boring sidebar (group by project)** on web, desktop, or mobile (per device) to group active threads into collapsible project folders. Pinned threads stay above; Snoozed and Settled stay below. In this mode, the Working section and active thread reordering are disabled (dragging a thread onto the composer on web/desktop still works).
+Enable **Settings → Labs → Boring sidebar (group by project)** on web, desktop, or mobile (per device) to group active threads into collapsible project folders. Pinned threads stay above; Snoozed and Settled stay below. In this mode, active thread reordering is disabled (dragging a thread onto the composer on web/desktop still works).
+
+On web and desktop, turn on **Settings → Labs → Hide working threads in project folders** to move running and monitoring threads into the Working section until they need your attention. Pinned threads stay pinned. Turn it off to return working threads to their folders and hide the Working section.
+
+On web and desktop, use a project folder's Snooze button to snooze its idle active and pinned threads together. Working threads, threads waiting on background work, and threads with pending questions or approvals stay visible. You can snooze a pending question from its individual thread menu. Choose a preset or a custom wake time; individual threads can still be woken from Snoozed.
 
 ## Settle, snooze, and archive
 

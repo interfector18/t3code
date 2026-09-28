@@ -34,6 +34,9 @@ import { useState } from "react";
 
 import { act, fakeTimers, render, stubGlobal } from "../../test/render";
 import { openCommandPalette } from "../commandPaletteBus";
+import { readLocalApi } from "../localApi";
+import { readEnvironmentScope } from "../state/session";
+import type { LocalApi } from "@t3tools/contracts";
 import { DraftId, useComposerDraftStore } from "../composerDraftStore";
 import { makeThreadFixture } from "../test-fixtures";
 import { useHandleNewThread } from "../hooks/useHandleNewThread";
@@ -456,6 +459,66 @@ describe("sidebar thread click", () => {
       expect.objectContaining({ params: expect.objectContaining({ threadId: "thread-1" }) }),
     );
   });
+});
+
+it("snoozes the threads that are idle when the project preset is chosen", async () => {
+  using stack = new DisposableStack();
+  const previousSettings = getClientSettings();
+  stack.defer(() => __setClientSettingsForTests(previousSettings));
+  __setClientSettingsForTests({ ...DEFAULT_CLIENT_SETTINGS, boringSidebarEnabled: true });
+
+  const folder = project("snooze-project");
+  const newlyBusy = threadShell(folder.id, 0);
+  const newlyIdle = threadShell(folder.id, 1);
+  let liveThreads = [newlyBusy, { ...newlyIdle, remoteWorking: true }];
+  const snooze = vi.fn().mockResolvedValue(AsyncResult.success(undefined));
+  const show = vi.fn().mockImplementation(async (items: { id: string; disabled?: boolean }[]) => {
+    liveThreads = [{ ...newlyBusy, remoteWorking: true }, newlyIdle];
+    return items.find((item) => !item.disabled && item.id !== "snooze:custom")?.id;
+  });
+  stack.defer(() => {
+    vi.mocked(useProjects).mockReset();
+    vi.mocked(useQuietThreadShells).mockReset();
+    vi.mocked(readThreadShell).mockReset();
+    vi.mocked(useServerConfigs).mockReset();
+    vi.mocked(readEnvironmentServerConfigLoaded).mockReset();
+    vi.mocked(readEnvironmentScope).mockReset();
+    vi.mocked(useOrchestrationCommand).mockReset();
+    vi.mocked(readLocalApi).mockReset();
+    ThreadUndo.invalidate(
+      "snooze",
+      scopedThreadKey(scopeThreadRef(folder.environmentId, newlyIdle.id)),
+    );
+  });
+  vi.mocked(useProjects).mockReturnValue([folder]);
+  vi.mocked(useQuietThreadShells).mockReturnValue(liveThreads);
+  vi.mocked(readThreadShell).mockImplementation(
+    (ref) => liveThreads.find((thread) => thread.id === ref.threadId) ?? null,
+  );
+  vi.mocked(useServerConfigs).mockReturnValue(
+    new Map([
+      [folder.environmentId, { environment: { capabilities: {} } } as EnvironmentServerConfig],
+    ]),
+  );
+  vi.mocked(readEnvironmentServerConfigLoaded).mockReturnValue(true);
+  vi.mocked(readEnvironmentScope).mockReturnValue(true);
+  vi.mocked(useOrchestrationCommand).mockReturnValue(snooze);
+  vi.mocked(readLocalApi).mockReturnValue({ contextMenu: { show } } as unknown as LocalApi);
+
+  await using screen = await render(
+    <SidebarProvider>
+      <Sidebar routeReveal={{ observedKey: null, pendingKey: null }} />
+    </SidebarProvider>,
+  );
+  await userEvent.click(
+    screen.getByRole("button", { name: "Snooze idle threads in snooze-project" }),
+  );
+  await vi.waitFor(() =>
+    expect(snooze).toHaveBeenCalledExactlyOnceWith({
+      environmentId: folder.environmentId,
+      input: { threadId: newlyIdle.id, snoozedUntil: expect.any(String) },
+    }),
+  );
 });
 
 describe("sidebar settled pagination", () => {
