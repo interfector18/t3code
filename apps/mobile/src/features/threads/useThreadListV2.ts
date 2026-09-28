@@ -445,26 +445,29 @@ export function useThreadListProjectFolders(input: {
   readonly enabled: boolean;
   readonly projectScopes: ReadonlyArray<HomeProjectScope>;
   readonly threads: ReadonlyArray<EnvironmentThreadShell>;
-  readonly filterScope: HomeProjectScope | null;
+  readonly filterScopes: ReadonlyArray<HomeProjectScope>;
   readonly collapsedKeys: ReadonlySet<string>;
   readonly selectedThreadKey: string | null;
 }) {
-  const { enabled, projectScopes, threads, filterScope, collapsedKeys, selectedThreadKey } = input;
+  const { enabled, projectScopes, threads, filterScopes, collapsedKeys, selectedThreadKey } = input;
+  const filterActive = filterScopes.length > 0;
   const [showAllKeys, setShowAllKeys] = useState<ReadonlySet<string>>(() => new Set());
   const scopeByKey = useMemo(() => {
     if (!enabled) return EMPTY_PROJECT_SCOPES;
-    const scopes = filterScope !== null ? [filterScope] : projectScopes;
+    const scopes = filterActive ? filterScopes : projectScopes;
     return new Map(scopes.map((scope) => [scope.key, scope] as const));
-  }, [enabled, projectScopes, filterScope]);
+  }, [enabled, projectScopes, filterActive, filterScopes]);
   const projectFolders = useMemo((): ThreadListV2ProjectFolders | null => {
     if (!enabled) return null;
-    const scopes = buildBoringProjectFolderScopes({ projectScopes, threads, filterScope });
+    const scopes = filterActive
+      ? filterScopes
+      : buildBoringProjectFolderScopes({ projectScopes, threads, filterScope: null });
     return {
-      groups: toProjectFolderGroups(scopes, filterScope !== null),
+      groups: toProjectFolderGroups(scopes, filterActive),
       collapsedKeys,
       showAllKeys,
     };
-  }, [enabled, projectScopes, threads, filterScope, collapsedKeys, showAllKeys]);
+  }, [enabled, projectScopes, threads, filterActive, filterScopes, collapsedKeys, showAllKeys]);
   const selectedThread =
     selectedThreadKey === null
       ? undefined

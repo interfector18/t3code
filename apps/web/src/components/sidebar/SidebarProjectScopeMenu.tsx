@@ -226,9 +226,9 @@ export function SidebarProjectScopeMenu({
         if (
           key !== ADD_PROJECT_SCOPE_ITEM_VALUE &&
           key !== ALL_PROJECTS_SCOPE_VALUE &&
-          eventDetails.event instanceof MouseEvent &&
-          eventDetails.event.shiftKey
+          eventDetails.event instanceof MouseEvent
         ) {
+          // Clicking a project adds or removes it and keeps the menu open; Enter still picks one.
           // Canceling skips Base UI's commit, which would freeze the search query, and its close.
           eventDetails.cancel();
           onToggleProjectScopeKey(key);
