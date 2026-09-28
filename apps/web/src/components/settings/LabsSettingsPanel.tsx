@@ -158,6 +158,7 @@ function BoringSidebarRow() {
       {settings.boringSidebarEnabled ? (
         <div className="mt-2 mb-2 border-l-2 border-border/60 ps-3">
           <BoringSidebarMultilineRow />
+          <BoringSidebarHideWorkingRow />
         </div>
       ) : null}
     </SettingsRow>
@@ -204,6 +205,30 @@ function ThreadGroupTintRow() {
             updateSettings({ sidebarThreadGroupTint: Boolean(checked) })
           }
           aria-label={gt`Group color background`}
+        />
+      }
+    />
+  );
+}
+
+function BoringSidebarHideWorkingRow() {
+  const gt = useGT();
+  const searchableSetting = useSearchableSetting();
+  const settings = useScopedSettings();
+  const updateSettings = useUpdateScopedSettings();
+  return (
+    <SettingsRow
+      {...searchableSetting("boring-sidebar-hide-working")}
+      devicePreference
+      className="px-0 py-2 sm:px-0"
+      description={gt`Move running and monitoring threads from project folders into the Working section until they need you. Pinned threads stay pinned.`}
+      control={
+        <Switch
+          checked={settings.boringSidebarHideWorkingThreads}
+          onCheckedChange={(checked) =>
+            updateSettings({ boringSidebarHideWorkingThreads: Boolean(checked) })
+          }
+          aria-label={gt`Hide working threads in project folders`}
         />
       }
     />
