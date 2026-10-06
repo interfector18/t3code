@@ -82,6 +82,7 @@ function makeTestWorkflowService(
 ): GitWorkflowService.GitWorkflowService["Service"] {
   const unimplemented = (method: string) => Effect.die(`unexpected GitWorkflowService.${method}`);
   return GitWorkflowService.GitWorkflowService.of({
+    getWorktreeRoots: () => Effect.succeed([]),
     repositoryRoot: () => Effect.succeed("/repo"),
     hasCommit: () => unimplemented("hasCommit"),
     hasRefNamed: () => unimplemented("hasRefNamed"),
@@ -131,6 +132,7 @@ function makeTestGitManager(
 ): GitManager.GitManager["Service"] {
   const unimplemented = (method: string) => Effect.die(`unexpected GitManager.${method}`);
   return GitManager.GitManager.of({
+    getWorktreeRoots: () => Effect.succeed([]),
     createWorktree: () => unimplemented("createWorktree"),
     prepareWorktreeCheckout: () => unimplemented("prepareWorktreeCheckout"),
     updateWorktreeSubmodules: () => unimplemented("updateWorktreeSubmodules"),
