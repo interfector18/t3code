@@ -6,9 +6,10 @@ import {
   withSettingsTextDraft,
 } from "@t3tools/client-runtime/settings-text-drafts";
 import type { ServerSettingsPatch } from "@t3tools/contracts/settings";
+import { parseWorktreeRootsText } from "@t3tools/shared/serverSettings";
 import { useEffect, useEffectEvent, useState } from "react";
 
-export type WorktreeTextKey = "branchNamePrefix" | "branchNameInstructions" | "worktreesDirectory";
+export type WorktreeTextKey = "branchNamePrefix" | "branchNameInstructions" | "worktreeRoots";
 
 /** The page's text fields, saved together from the header or on leaving the page. */
 export function useWorktreeTexts(props: {
@@ -27,7 +28,9 @@ export function useWorktreeTexts(props: {
   // The typed text stays until the server reports it back, so the field never shows the old value.
   if (
     landed !== null &&
-    Object.entries(landed.patch).every(([key, text]) => saved[key as WorktreeTextKey] === text)
+    Object.entries(landed.patch).every(
+      ([key, text]) => saved[key as WorktreeTextKey] === sentText(key, text),
+    )
   ) {
     setLanded(null);
     setDrafts((current) => forgetSavedTextDrafts(current, landed.drafts, landed.patch));
@@ -42,7 +45,10 @@ export function useWorktreeTexts(props: {
       if (!changed || drafts === null) return;
       const sent = withSentTexts(drafts, patch);
       setDrafts(sent);
-      void write(patch).then((done) => {
+      const { worktreeRoots, ...texts } = patch;
+      const roots =
+        worktreeRoots === undefined ? {} : { worktreeRoots: parseWorktreeRootsText(worktreeRoots) };
+      void write({ ...texts, ...roots }).then((done) => {
         if (done) setLanded({ drafts: sent, patch });
       });
     },
@@ -55,6 +61,11 @@ export function useWorktreeTexts(props: {
         ),
     }),
   };
+}
+
+/** Roots are saved one folder per line, without blank or repeated lines. */
+function sentText(key: string, text: string) {
+  return key === "worktreeRoots" ? parseWorktreeRootsText(text).join("\n") : text;
 }
 
 export type WorktreeTexts = ReturnType<typeof useWorktreeTexts>;

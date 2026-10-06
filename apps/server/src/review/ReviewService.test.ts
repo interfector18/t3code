@@ -133,7 +133,7 @@ function layer(input: {
     Layer.provide(gitDriver),
     Layer.provide(
       ServerSettings.ServerSettingsService.layerTest({
-        worktreesDirectory: input.worktreesDirectory ?? "",
+        worktreeRoots: input.worktreesDirectory ? [input.worktreesDirectory] : [],
         previousWorktreesDirectories: [...(input.previousWorktreesDirectories ?? [])],
       }),
     ),

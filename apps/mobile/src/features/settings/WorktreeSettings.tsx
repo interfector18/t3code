@@ -25,7 +25,7 @@ import { SettingsSelectRow } from "./components/SettingsSelectRow";
 import type { ScopedMobileSettingsTarget } from "./settings-scoped-server";
 import type { WorktreeTexts } from "./useWorktreeTexts";
 
-/** The folder new worktrees go in, as a row. */
+/** The folders new worktrees go in, one per line, as a row. */
 export function WorktreeLocationRow(props: {
   readonly field: ReturnType<WorktreeTexts["field"]>;
   readonly disabled: boolean;
@@ -36,6 +36,7 @@ export function WorktreeLocationRow(props: {
       label={gt({ context: "folder new worktrees go in" })`Location`}
       accessibilityLabel={gt`Worktree location`}
       keyboard="verbatim"
+      multiline
       value={props.field.text}
       onChangeText={props.field.setText}
       placeholder={
