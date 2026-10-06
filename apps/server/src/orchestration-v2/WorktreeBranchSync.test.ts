@@ -25,6 +25,7 @@ function makeGitWorkflowLayer(branch: string) {
     GitWorkflowService.GitWorkflowService,
     GitWorkflowService.GitWorkflowService.of({
       repositoryRoot: unused,
+      getWorktreeRoots: () => Effect.succeed([]),
       hasCommit: unused,
       hasRefNamed: unused,
       status: unused,

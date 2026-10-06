@@ -105,6 +105,7 @@ export class GitWorkflowService extends Context.Service<
       readonly cwd: string;
       readonly worktreePath: string;
     }) => Effect.Effect<void, GitCommandError>;
+    readonly getWorktreeRoots: GitManager.GitManager["Service"]["getWorktreeRoots"];
     readonly listLocalBranchNames: (cwd: string) => Effect.Effect<string[], GitCommandError>;
     readonly fetchRemote: (input: {
       readonly cwd: string;
@@ -220,6 +221,7 @@ type GitWorkflowManager = Pick<
   | "runStackedAction"
   | "createWorktree"
   | "updateWorktreeSubmodules"
+  | "getWorktreeRoots"
 >;
 
 const makeWithGitManager = Effect.fn("GitWorkflowService.makeWithGitManager")(function* (
@@ -537,6 +539,9 @@ const makeWithGitManager = Effect.fn("GitWorkflowService.makeWithGitManager")(fu
         );
       },
     ),
+    getWorktreeRoots: Effect.fn("GitWorkflowService.getWorktreeRoots")(function (projectId) {
+      return gitManager.getWorktreeRoots(projectId);
+    }),
     listLocalBranchNames: Effect.fn("GitWorkflowService.listLocalBranchNames")(function (cwd) {
       return ensureGitCommand("GitWorkflowService.listLocalBranchNames", cwd).pipe(
         Effect.andThen(git.listLocalBranchNames(cwd)),
@@ -664,6 +669,7 @@ export const layerGitOnly = Layer.effect(
       runStackedAction: () => unsupported("runStackedAction"),
       createWorktree: (input, options) => git.createWorktree(input, options),
       updateWorktreeSubmodules: (input) => git.updateWorktreeSubmodules(input.worktreePath),
+      getWorktreeRoots: () => Effect.succeed([]),
     });
   }),
 );
