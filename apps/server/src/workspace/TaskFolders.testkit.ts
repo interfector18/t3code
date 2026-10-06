@@ -173,7 +173,7 @@ export const layerTaskFoldersWithGit = (
     ),
     Layer.provide(ManagedPolicy.layerTest(policy)),
     Layer.provide(layerWorkflow),
-    Layer.provide(
+    Layer.provideMerge(
       Layer.mergeAll(
         layerProjectStore,
         layerProjectionStore,
