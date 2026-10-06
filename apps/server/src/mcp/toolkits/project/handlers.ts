@@ -609,6 +609,7 @@ export const layer = McpToolAccess.toLayer(ProjectToolkit, {
           bundle === undefined
             ? undefined
             : handoffs.applyBundle({
+                projectId: project.id,
                 repoRoot: project.workspaceRoot,
                 handoffId: input.source.handoffId,
                 bundle,
