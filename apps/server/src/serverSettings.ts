@@ -649,6 +649,14 @@ function migrateLegacySourceControlSettings(
 const HISTORY_RESTORED_DRIVERS: ReadonlySet<ProviderDriverKind> = new Set(
   ["cursor", "opencode"].map((driver) => ProviderDriverKind.make(driver)),
 );
+const decodeLegacyWorktreeSettingsJsonExit = Schema.decodeUnknownExit(
+  Schema.fromJsonString(
+    Schema.Struct({
+      worktreeBaseDirectory: Schema.optionalKey(Schema.String),
+      worktreesDirectory: Schema.optionalKey(Schema.String),
+    }),
+  ),
+);
 
 function migrateLegacyProviderSettings(
   settings: ServerSettings,
@@ -1021,9 +1029,12 @@ const make = Effect.gen(function* () {
     let legacyProviders: Readonly<Record<string, unknown>> | undefined;
     let legacySourceControl: Parameters<typeof migrateLegacySourceControlSettings>[1] = {};
     let parseFailure = Option.none<unknown>();
+    let legacyWorktreeDirectory = "";
+    let legacyWorktreesDirectory = "";
 
     if (yield* readConfigExists) {
-      const file = decodeSettingsFile(yield* readRawConfig, managed);
+      const raw = yield* readRawConfig;
+      const file = decodeSettingsFile(raw, managed);
       if (file.legacy !== undefined) {
         legacyProviders = file.legacy.providers;
         legacySourceControl = { bitbucket: file.legacy.bitbucket, github: file.legacy.github };
@@ -1036,6 +1047,12 @@ const make = Effect.gen(function* () {
           issues: Cause.pretty(file.failure),
           cause: file.failure,
         });
+      } else {
+        const legacy = decodeLegacyWorktreeSettingsJsonExit(raw);
+        if (legacy._tag === "Success") {
+          legacyWorktreeDirectory = legacy.value.worktreeBaseDirectory?.trim() ?? "";
+          legacyWorktreesDirectory = legacy.value.worktreesDirectory?.trim() ?? "";
+        }
       }
     }
     // Settings saved by a server that kept the mode in `compactIdleThreads` move
@@ -1101,9 +1118,23 @@ const make = Effect.gen(function* () {
         ? settings
         : migrateLegacyProviderSettings(settings, legacyProviders, providerHistory),
     );
+    // Retire single-folder settings without losing their location or overriding a newer list.
+    const legacyRoot = legacyWorktreesDirectory || legacyWorktreeDirectory;
+    const worktreeMigrated =
+      legacyRoot && loaded.worktreeRoots.length === 0
+        ? {
+            ...loaded,
+            worktreeRoots: [legacyRoot],
+            previousWorktreesDirectories: [
+              ...new Set(
+                [...loaded.previousWorktreesDirectories, legacyWorktreeDirectory].filter(Boolean),
+              ),
+            ],
+          }
+        : loaded;
     const folded = settingsFileTrusted
-      ? foldLegacyProjectSettings(loaded, legacyProjectRows)
-      : loaded;
+      ? foldLegacyProjectSettings(worktreeMigrated, legacyProjectRows)
+      : worktreeMigrated;
     // Remove retired keys only after copying secrets and writing the new file; failures retry on next load.
     const legacySecretsCopied = yield* Effect.forEach(
       settingsFileTrusted
