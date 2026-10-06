@@ -1001,10 +1001,10 @@ const layerMakeRoutes = Layer.mergeAll(
   // Moving a thread to a linked environment, from Settings, menus and agents,
   // and applying one moved here (t3_thread_import).
   Layer.provide(
-    Layer.merge(
-      ThreadHandoff.layer.pipe(Layer.provide(ProjectionStoreV2.layer)),
-      HandoffImport.layer,
-    ).pipe(Layer.provideMerge(HandoffGit.layer)),
+    Layer.merge(ThreadHandoff.layer, HandoffImport.layer).pipe(
+      Layer.provide(ProjectionStoreV2.layer),
+      Layer.provideMerge(HandoffGit.layer),
+    ),
   ),
   // Share the service so HTTP/WS clients single-flight reads and invalidate each other's cached patches.
   Layer.provide(layerPullRequestService),

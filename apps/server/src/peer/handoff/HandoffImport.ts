@@ -3,7 +3,6 @@ import {
   type OrchestratorMcpThreadImportInput,
   type ProjectId,
 } from "@t3tools/contracts";
-import * as HostProcess from "@t3tools/shared/HostProcess";
 import { resolveProjectSettings } from "@t3tools/shared/projectSettings";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
@@ -18,9 +17,10 @@ import {
   resolveAttachmentPathById,
 } from "../../attachmentStore.ts";
 import * as ServerConfig from "../../config.ts";
+import * as ProjectionStore from "../../orchestration-v2/ProjectionStore.ts";
 import type * as ThreadImportService from "../../orchestration-v2/ThreadImportService.ts";
 import * as ServerSettings from "../../serverSettings.ts";
-import { resolveWorktreesDirectory } from "../../worktreesDirectory.ts";
+import { makeWorktreeRoots } from "../../worktreeRoots.ts";
 import * as HandoffGit from "./HandoffGit.ts";
 
 /**
@@ -50,6 +50,13 @@ const make = Effect.gen(function* () {
   const fileSystem = yield* FileSystem.FileSystem;
   const git = yield* HandoffGit.HandoffGit;
   const uploadOwners = yield* PendingUploadOwners.PendingUploadOwners;
+  const projections = yield* ProjectionStore.ProjectionStoreV2;
+  const roots = yield* makeWorktreeRoots(
+    projections.getThreadWorktreePaths({ includeArchived: true, inFlightOnly: true }).pipe(
+      Effect.map((rows) => rows.map((row) => row.worktreePath)),
+      Effect.orElseSucceed(() => []),
+    ),
+  );
 
   const applyBundle: HandoffImport["Service"]["applyBundle"] = Effect.fn(
     "HandoffImport.applyBundle",
@@ -93,22 +100,16 @@ const make = Effect.gen(function* () {
             }),
         ),
       );
-      const worktreesSetting = currentSettings.worktreesDirectory;
-      const submodules = resolveProjectSettings(currentSettings, input.projectId).settings
-        .worktreeSubmodules;
-      const parent = resolveWorktreesDirectory(
-        worktreesSetting,
-        config.worktreesDir,
-        path,
-        yield* HostProcess.HomeDirectory,
-      );
-      if (parent === null) {
-        return yield* new OrchestratorMcpFailure({
-          code: "invalid_request",
-          message:
-            "This environment's worktree location is not usable. Fix it in Settings → Storage.",
-        });
-      }
+      const projectSettings = resolveProjectSettings(currentSettings, input.projectId).settings;
+      const submodules = projectSettings.worktreeSubmodules;
+      const parent = yield* roots
+        .reserve(projectSettings.worktreeRoots, input.repoRoot)
+        .pipe(
+          Effect.mapError(
+            (error) =>
+              new OrchestratorMcpFailure({ code: "invalid_request", message: error.detail }),
+          ),
+        );
       // Thread worktree paths are stored trimmed, so the folder must not end in whitespace the branch
       // keeps. A branch like "\u00a0.\u00a0" trims to ".", which would name the parent itself.
       const trimmed = (input.bundle.branch ?? "").replace(/\//g, "-").trim();
@@ -149,7 +150,7 @@ const make = Effect.gen(function* () {
         undo: applied.undo,
       } satisfies ThreadImportService.ImportedWorkspace;
     }).pipe(Effect.ensuring(cleanupPendingUpload));
-  });
+  }, Effect.scoped);
 
   return HandoffImport.of({ applyBundle });
 });

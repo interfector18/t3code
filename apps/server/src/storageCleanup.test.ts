@@ -2343,7 +2343,7 @@ describe("orphan worktree reports", () => {
           );
           const realWorktree = `${customFolder}/seeded`;
           yield* fixture.command(fixture.repo, ["worktree", "add", "-b", "seeded", realWorktree]);
-          fixture.setSettings({ worktreesDirectory: customFolder });
+          fixture.setSettings({ worktreeRoots: [customFolder] });
           fixture.setThreads([
             shell({ branch: "feature", worktreePath: fixture.worktree }),
             shell({
