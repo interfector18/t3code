@@ -1,10 +1,10 @@
-import { OrchestratorMcpFailure } from "@t3tools/contracts";
+import { OrchestratorMcpFailure, type ProjectId } from "@t3tools/contracts";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
 import * as Layer from "effect/Layer";
 import * as Path from "effect/Path";
-import * as HostProcess from "@t3tools/shared/HostProcess";
+import { resolveProjectSettings } from "@t3tools/shared/projectSettings";
 
 import { deletePendingAttachment } from "../../assets/AttachmentUpload.ts";
 import {
@@ -12,9 +12,10 @@ import {
   resolveAttachmentPathById,
 } from "../../attachmentStore.ts";
 import * as ServerConfig from "../../config.ts";
+import * as ProjectionStore from "../../orchestration-v2/ProjectionStore.ts";
 import type * as ThreadImportService from "../../orchestration-v2/ThreadImportService.ts";
 import * as ServerSettings from "../../serverSettings.ts";
-import { resolveWorktreesDirectory } from "../../worktreesDirectory.ts";
+import { makeWorktreeRoots } from "../../worktreeRoots.ts";
 import * as HandoffGit from "./HandoffGit.ts";
 
 /**
@@ -26,6 +27,7 @@ export class HandoffImport extends Context.Service<
   HandoffImport,
   {
     readonly applyBundle: (input: {
+      readonly projectId: ProjectId;
       readonly repoRoot: string;
       readonly handoffId: string;
       readonly bundle: {
@@ -44,6 +46,13 @@ const make = Effect.gen(function* () {
   const path = yield* Path.Path;
   const fileSystem = yield* FileSystem.FileSystem;
   const git = yield* HandoffGit.HandoffGit;
+  const projections = yield* ProjectionStore.ProjectionStoreV2;
+  const roots = yield* makeWorktreeRoots(
+    projections.getThreadWorktreePaths({ includeArchived: true, inFlightOnly: true }).pipe(
+      Effect.map((rows) => rows.map((row) => row.worktreePath)),
+      Effect.orElseSucceed(() => []),
+    ),
+  );
 
   const applyBundle: HandoffImport["Service"]["applyBundle"] = Effect.fn(
     "HandoffImport.applyBundle",
@@ -64,23 +73,19 @@ const make = Effect.gen(function* () {
         message: "The bundle upload was not found. Upload it again.",
       });
     }
-    const worktreesSetting = yield* settings.getSettings.pipe(
-      Effect.map((current) => current.worktreesDirectory),
-      Effect.orElseSucceed(() => ""),
+    const configured = yield* settings.getSettings.pipe(
+      Effect.map(
+        (current) => resolveProjectSettings(current, input.projectId).settings.worktreeRoots,
+      ),
+      Effect.orElseSucceed(() => []),
     );
-    const parent = resolveWorktreesDirectory(
-      worktreesSetting,
-      config.worktreesDir,
-      path,
-      yield* HostProcess.HomeDirectory,
-    );
-    if (parent === null) {
-      return yield* new OrchestratorMcpFailure({
-        code: "invalid_request",
-        message:
-          "This environment's worktree location is not usable. Fix it in Settings → Storage.",
-      });
-    }
+    const parent = yield* roots
+      .reserve(configured, input.repoRoot)
+      .pipe(
+        Effect.mapError(
+          (error) => new OrchestratorMcpFailure({ code: "invalid_request", message: error.detail }),
+        ),
+      );
     const name = (input.bundle.branch ?? `handoff-${input.handoffId}`).replace(/\//g, "-");
     const preferred = path.join(parent, path.basename(input.repoRoot), name);
     // An earlier move of the same branch may still have its checkout there.
@@ -121,7 +126,7 @@ const make = Effect.gen(function* () {
       branch: applied.branch,
       undo: applied.undo,
     } satisfies ThreadImportService.ImportedWorkspace;
-  });
+  }, Effect.scoped);
 
   return HandoffImport.of({ applyBundle });
 });
