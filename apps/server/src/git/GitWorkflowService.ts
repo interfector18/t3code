@@ -99,6 +99,7 @@ export class GitWorkflowService extends Context.Service<
       readonly cwd: string;
       readonly worktreePath: string;
     }) => Effect.Effect<void, GitCommandError>;
+    readonly getWorktreeRoots: GitManager.GitManager["Service"]["getWorktreeRoots"];
     readonly listLocalBranchNames: (cwd: string) => Effect.Effect<string[], GitCommandError>;
     readonly fetchRemote: (input: {
       readonly cwd: string;
@@ -490,6 +491,9 @@ export const make = Effect.gen(function* () {
         );
       },
     ),
+    getWorktreeRoots: Effect.fn("GitWorkflowService.getWorktreeRoots")(function (projectId) {
+      return gitManager.getWorktreeRoots(projectId);
+    }),
     listLocalBranchNames: Effect.fn("GitWorkflowService.listLocalBranchNames")(function (cwd) {
       return ensureGitCommand("GitWorkflowService.listLocalBranchNames", cwd).pipe(
         Effect.andThen(git.listLocalBranchNames(cwd)),

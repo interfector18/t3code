@@ -717,7 +717,7 @@ it.live.each(["branch diverged"] as const)(
         } else {
           const checkoutParent = path.join(root, "blocked-checkout");
           yield* fileSystem.writeFileString(checkoutParent, "not a directory");
-          yield* b.settings.updateSettings({ worktreesDirectory: checkoutParent });
+          yield* b.settings.updateSettings({ worktreeRoots: [checkoutParent] });
         }
 
         const failed = yield* a.handoff
@@ -726,7 +726,7 @@ it.live.each(["branch diverged"] as const)(
         expect(failed.message).toContain(
           reason === "branch diverged"
             ? "commits the handed-off work lacks"
-            : "A checkout already sits where this one would go.",
+            : "No worktree location is usable",
         );
         const here = yield* a.orchestrator.getThreadProjection(threadId);
         expect(here.thread.handoff).toMatchObject({ state: "failed" });

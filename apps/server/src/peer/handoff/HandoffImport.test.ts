@@ -1,4 +1,5 @@
 import * as NodeServices from "@effect/platform-node/NodeServices";
+import { ProjectId } from "@t3tools/contracts";
 import { expect, it } from "@effect/vitest";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
@@ -6,6 +7,7 @@ import * as Layer from "effect/Layer";
 import * as PendingUploadOwners from "../../assets/PendingUploadOwners.ts";
 import { createPendingAttachmentId } from "../../attachmentStore.ts";
 import * as ServerConfig from "../../config.ts";
+import * as ProjectionStore from "../../orchestration-v2/ProjectionStore.ts";
 import * as ServerSettings from "../../serverSettings.ts";
 import * as HandoffGit from "./HandoffGit.ts";
 import * as HandoffImport from "./HandoffImport.ts";
@@ -19,6 +21,7 @@ it.effect("checks bundle ownership before looking up the upload", () =>
 
     const failure = yield* handoffs
       .applyBundle({
+        projectId: ProjectId.make("project:handoff"),
         repoRoot: "/unused",
         handoffId: "handoff",
         uploadOwner: "client:other",
@@ -33,7 +36,9 @@ it.effect("checks bundle ownership before looking up the upload", () =>
     expect(owners.owns(attachmentId, "client:sender")).toBe(true);
   }).pipe(
     Effect.provide(
-      Layer.merge(HandoffImport.layer, PendingUploadOwners.layer).pipe(
+      HandoffImport.layer.pipe(
+        Layer.provideMerge(PendingUploadOwners.layer),
+        Layer.provide(Layer.mock(ProjectionStore.ProjectionStoreV2)({})),
         Layer.provide(Layer.mock(HandoffGit.HandoffGit)({})),
         Layer.provide(ServerSettings.layerTest()),
         Layer.provide(ServerConfig.layerTest(process.cwd(), { prefix: "t3-handoff-import-" })),
