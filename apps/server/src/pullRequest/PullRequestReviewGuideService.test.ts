@@ -220,7 +220,7 @@ const makeLayer = (input: {
         reviewGuidesEnabled: input.enabled ?? true,
         ...(input.worktreesDirectory === undefined
           ? {}
-          : { worktreesDirectory: input.worktreesDirectory }),
+          : { worktreeRoots: [input.worktreesDirectory] }),
       }),
     ),
     Layer.provide(ServerConfig.layerTest(input.root, { prefix: "t3-review-guide-config-" })),
