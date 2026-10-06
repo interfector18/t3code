@@ -322,13 +322,12 @@ function ServerSettingsDetail(props: { readonly page: SettingsPage }) {
     !projectSelected &&
     targets.length > 0 &&
     targets.every(
-      ({ environment }) =>
-        environment.serverConfig.environment.capabilities.worktreesDirectory === true,
+      ({ environment }) => environment.serverConfig.environment.capabilities.worktreeRoots === true,
     );
   const texts = useWorktreeTexts({
     targetsKey,
     saved: {
-      worktreesDirectory: uniformMobileSetting(displayTargets, "worktreesDirectory"),
+      worktreeRoots: uniformMobileSetting(displayTargets, "worktreeRoots")?.join("\n") ?? null,
       branchNamePrefix: uniformMobileSetting(displayTargets, "branchNamePrefix"),
       branchNameInstructions: uniformMobileSetting(displayTargets, "branchNameInstructions"),
     },
@@ -782,10 +781,7 @@ function ServerSettingsDetail(props: { readonly page: SettingsPage }) {
                 <SettingsSection
                   separated
                   footer={
-                    managed(
-                      "worktreeSubmodules",
-                      ...(offersLocation ? ["worktreesDirectory"] : []),
-                    ) ??
+                    managed("worktreeSubmodules", ...(offersLocation ? ["worktreeRoots"] : [])) ??
                     (offersLocation
                       ? gt`A new location does not move existing worktrees.`
                       : undefined)
@@ -794,8 +790,8 @@ function ServerSettingsDetail(props: { readonly page: SettingsPage }) {
                   {choiceRow("worktreeSubmodules", undefined, gt`Submodules`, SUBMODULE_CHOICES)}
                   {offersLocation ? (
                     <WorktreeLocationRow
-                      field={texts.field("worktreesDirectory")}
-                      disabled={disabledFor("worktreesDirectory")}
+                      field={texts.field("worktreeRoots")}
+                      disabled={disabledFor("worktreeRoots")}
                     />
                   ) : null}
                 </SettingsSection>

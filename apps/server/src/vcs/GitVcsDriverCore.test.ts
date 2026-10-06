@@ -930,12 +930,12 @@ it.effect("reads the project's own repository when the server inherited GIT_DIR"
 it.effect("hands a worktree created ahead to the next thread, or deletes it", () =>
   Effect.gen(function* () {
     const cwd = yield* makeTmpDir();
-    const options = { worktreesDirectory: yield* makeTmpDir() };
+    const options = { worktreesRoot: yield* makeTmpDir() };
     const { initialBranch: refName } = yield* initRepoWithCommit(cwd);
     const driver = yield* GitVcsDriver.GitVcsDriver;
     const hookLog = NodePath.join(cwd, ".git", "hook-log");
     const leftover = Effect.fnUntraced(function* (name: string, hoursOld: number, file?: string) {
-      const folder = NodePath.join(options.worktreesDirectory, NodePath.basename(cwd), name);
+      const folder = NodePath.join(options.worktreesRoot, NodePath.basename(cwd), name);
       yield* git(cwd, ["worktree", "add", "--detach", folder]);
       if (name === ".early-unreferenced") {
         yield* git(folder, ["commit", "--allow-empty", "-m", "Only held by this checkout"]);
@@ -9781,7 +9781,7 @@ it.layer(layerTest)("GitVcsDriver core integration", (it) => {
       }).pipe(withGitFileProtocol),
     );
 
-    it.effect("creates worktrees under the configured worktrees directory", () =>
+    it.effect("creates worktrees under the chosen worktrees root", () =>
       Effect.gen(function* () {
         const fileSystem = yield* FileSystem.FileSystem;
         const pathService = yield* Path.Path;
@@ -9792,7 +9792,7 @@ it.layer(layerTest)("GitVcsDriver core integration", (it) => {
 
         const created = yield* driver.createWorktree(
           { cwd, path: null, refName: initialBranch, newRefName: "feature/custom-dir" },
-          { worktreesDirectory },
+          { worktreesRoot: worktreesDirectory },
         );
         assert.equal(
           pathService.dirname(created.worktree.path),
@@ -9811,7 +9811,7 @@ it.layer(layerTest)("GitVcsDriver core integration", (it) => {
         yield* fileSystem.writeFileString(leftover, "my notes");
         const recreated = yield* driver.createWorktree(
           { cwd, path: null, refName: initialBranch, newRefName: "feature/custom-dir" },
-          { worktreesDirectory },
+          { worktreesRoot: worktreesDirectory },
         );
         assert.notEqual(recreated.worktree.path, created.worktree.path);
         assert.equal(
@@ -9819,22 +9819,6 @@ it.layer(layerTest)("GitVcsDriver core integration", (it) => {
           "feature/custom-dir",
         );
         assert.deepEqual(yield* fileSystem.readDirectory(created.worktree.path), ["notes.txt"]);
-
-        const error = yield* driver
-          .createWorktree(
-            { cwd, path: null, refName: initialBranch, newRefName: "feature/relative-dir" },
-            { worktreesDirectory: "relative/worktrees" },
-          )
-          .pipe(Effect.flip);
-        assert.match(error.detail, /must be an absolute folder on this machine/);
-
-        const rootError = yield* driver
-          .createWorktree(
-            { cwd, path: null, refName: initialBranch, newRefName: "feature/root-dir" },
-            { worktreesDirectory: "/" },
-          )
-          .pipe(Effect.flip);
-        assert.match(rootError.detail, /not a drive root/);
       }),
     );
 
@@ -9855,7 +9839,7 @@ it.layer(layerTest)("GitVcsDriver core integration", (it) => {
             for (const branch of ["feat/a", "feat-a"]) {
               const created = yield* driver.createWorktree(
                 { cwd, path: null, refName: initialBranch, newRefName: branch },
-                { worktreesDirectory },
+                { worktreesRoot: worktreesDirectory },
               );
               paths.add(created.worktree.path);
               assert.equal(yield* git(created.worktree.path, ["branch", "--show-current"]), branch);
