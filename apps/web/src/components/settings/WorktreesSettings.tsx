@@ -5,15 +5,15 @@ import { AdvancedSettings } from "./AdvancedSettings";
 import { BranchNamingSettings } from "./BranchNamingSettings";
 import { WorktreeSubmodulesRow } from "./ProjectDefaultsSettings";
 import { ScopedSwitch } from "./ScopedSwitch";
-import { useSettingsScope } from "./SettingsScopeContext";
 import {
   SettingResetButton,
   SettingsPageContainer,
   SettingsRow,
   SettingsSection,
 } from "./settingsLayout";
+import { useSettingsScope } from "./SettingsScopeContext";
 import { useSearchableSetting } from "./settingsSearch";
-import { WorktreeCleanupSection, WorktreesDirectoryRow } from "./StorageSettings";
+import { WorktreeCleanupSection, WorktreeRootsRow } from "./StorageSettings";
 import { useScopedSettings, useUpdateScopedSettings } from "./useScopedSettings";
 
 function StartFromRemoteRow() {
@@ -92,16 +92,13 @@ function FastWorktreeCheckoutRow() {
 export function WorktreesSettingsPanel() {
   const gt = useGT();
   const searchableSetting = useSearchableSetting();
-  const { scope } = useSettingsScope();
-  const isProjectScope = scope.kind === "project" || scope.kind === "checkout";
-
   return (
     <SettingsPageContainer>
       <SettingsSection
         id="worktree-creation"
         title={gt({ context: "settings section about creating worktrees" })`Creation`}
       >
-        {!isProjectScope && <WorktreesDirectoryRow />}
+        <WorktreeRootsRow />
         <StartFromRemoteRow />
         <AdvancedSettings
           targetIds={[

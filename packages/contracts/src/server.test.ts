@@ -780,7 +780,7 @@ describe("sparse ServerSettings wire encoding", () => {
     const initial = {
       ...DEFAULT_SERVER_SETTINGS,
       idleCompaction: "onReturn" as const,
-      worktreesDirectory: "/custom/worktrees",
+      worktreeRoots: ["/custom/worktrees"],
       storageCleanup: {
         ...DEFAULT_SERVER_SETTINGS.storageCleanup,
         worktreeOnMerge: true,
@@ -795,13 +795,13 @@ describe("sparse ServerSettings wire encoding", () => {
     const resetBack = {
       ...edited,
       defaultAutoPull: false,
-      worktreesDirectory: "",
+      worktreeRoots: [],
       storageCleanup: { ...DEFAULT_SERVER_SETTINGS.storageCleanup },
     };
     const resetPatch = diffServerSettingsWire(edited, resetBack);
     expect(resetPatch.set).toEqual({});
     expect(new Set(resetPatch.reset)).toEqual(
-      new Set(["defaultAutoPull", "worktreesDirectory", "storageCleanup"]),
+      new Set(["defaultAutoPull", "worktreeRoots", "storageCleanup"]),
     );
     expect(applyServerSettingsWirePatch(edited, resetPatch)).toEqual(resetBack);
   });

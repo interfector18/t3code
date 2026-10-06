@@ -23,7 +23,7 @@ import { ChoiceMenuRow, FieldRow, ScopedToggleRow, StatusRow } from "./controls.
 import type { ScopedMobileSettingsTarget } from "./scopedServerSettings.ts";
 import type { WorktreeTexts } from "./useWorktreeTexts.ts";
 
-/** The folder new worktrees go in, as a row. */
+/** The folders new worktrees go in, one per line, as a row. */
 export function WorktreeLocationRow(props: {
   readonly field: ReturnType<WorktreeTexts["field"]>;
   readonly disabled: boolean;
@@ -41,6 +41,7 @@ export function WorktreeLocationRow(props: {
           : m(msg({ context: "worktrees go in the T3 home folder" })`Default`)
       }
       verbatim
+      multiline
       disabled={props.disabled}
       onChange={field.setText}
     />

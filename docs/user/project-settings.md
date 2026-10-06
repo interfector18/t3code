@@ -6,9 +6,11 @@ In **Settings → Projects** pin, archive or restore a project (under **Organize
 
 ## Worktree settings
 
-In **Settings → Worktrees**, choose branch naming, submodule depth and the location for new worktrees. If a folder inside another repo can't start a worktree, add the repo root or initialize and commit a separate repo there.
+In **Settings → Worktrees**, choose branch naming, submodule depth and the locations for new worktrees. If a folder inside another repo can't start a worktree, add the repo root or initialize and commit a separate repo there.
 
 For sparse checkout set `worktreeSparsePatternsPath` in `t3.json` to a repo-relative file of non-cone Git patterns (Git 2.35+). Select **Skip** for submodules to avoid initializing excluded ones. See [multi-repo projects](./multi-repo-projects.md).
+
+Worktree locations (per machine or project) take existing absolute folders, one per line (e.g. `D:\worktrees` or `~/worktrees`). New worktrees go to the drive with the most free space per active thread. Missing folders are skipped, never created; if none is usable, creation fails. Existing worktrees stay where they are, and cleanup covers removed locations too.
 
 ### Storage cleanup
 
