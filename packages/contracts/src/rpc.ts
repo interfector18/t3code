@@ -443,6 +443,7 @@ import {
   StorageCleanupReport,
   DatabaseReclaimError,
   DatabaseStorageStatus,
+  WorktreeRootStatus,
   ServerSettings,
   ServerSettingsError,
   ServerSettingsUpdateResult,
@@ -637,6 +638,7 @@ export const WS_METHODS = {
   serverRunStorageCleanup: "server.runStorageCleanup",
   serverGetStorageCleanupReport: "server.getStorageCleanupReport",
   serverGetDatabaseStorage: "server.getDatabaseStorage",
+  serverGetWorktreeRoots: "server.getWorktreeRoots",
   serverReclaimDatabaseSpace: "server.reclaimDatabaseSpace",
   peerLinksList: "peerLinks.list",
   peerLinksNames: "peerLinks.names",
@@ -1073,6 +1075,13 @@ const WsThreadHandoffAdoptRpc = Rpc.make(WS_METHODS.threadHandoffAdopt, {
   payload: Schema.Struct({ threadId: ThreadId }),
   success: Schema.Struct({}),
   error: Schema.Union([ThreadHandoffError, EnvironmentAuthorizationError]),
+});
+
+const WsServerGetWorktreeRootsRpc = Rpc.make(WS_METHODS.serverGetWorktreeRoots, {
+  /** Null reads the environment's roots; a project reads its effective roots. */
+  payload: Schema.Struct({ projectId: Schema.NullOr(ProjectId) }),
+  success: Schema.Struct({ roots: Schema.Array(WorktreeRootStatus) }),
+  error: EnvironmentAuthorizationError,
 });
 
 const WsServerReclaimDatabaseSpaceRpc = Rpc.make(WS_METHODS.serverReclaimDatabaseSpace, {
@@ -2734,6 +2743,7 @@ export const WsRpcGroup = RpcGroup.make(
   WsServerGetStorageCleanupReportRpc,
   WsServerGetDatabaseStorageRpc,
   WsServerGetSettingsRpc,
+  WsServerGetWorktreeRootsRpc,
   WsServerReclaimDatabaseSpaceRpc,
   WsServerUpdateSettingsRpc,
   WsPeerLinksListRpc,
