@@ -106,6 +106,8 @@ import * as SourceControlProvider from "@t3tools/source-control-core/server/Sour
 import * as SourceControlRateLimit from "@t3tools/source-control-core/server/SourceControlRateLimit";
 import * as SourceControlProviderRegistry from "../sourceControl/SourceControlProviderRegistry.ts";
 import type { WithLocalChanges } from "../workspace/workspaceLease.ts";
+import type { WorktreeRootStatus } from "@t3tools/contracts/settings";
+import { makeWorktreeRoots } from "../worktreeRoots.ts";
 
 export interface GitActionProgressReporter {
   readonly publish: (event: GitActionProgressEvent) => Effect.Effect<void, never>;
@@ -214,6 +216,10 @@ export class GitManager extends Context.Service<
       readonly cwd: string;
       readonly worktreePath: string;
     }) => Effect.Effect<void>;
+    /** Where new worktrees can go for the environment (null) or a project, as the next one would see it. */
+    readonly getWorktreeRoots: (
+      projectId: ProjectId | null,
+    ) => Effect.Effect<ReadonlyArray<WorktreeRootStatus>>;
     readonly status: (
       input: VcsStatusInput,
     ) => Effect.Effect<VcsStatusResult, GitManagerServiceError>;
@@ -1144,13 +1150,48 @@ export const make = Effect.gen(function* () {
       .pipe(Effect.orElseSucceed(() => null));
     return target?.viaPushRemote === true;
   });
-  const readWorktreeCreationSettings = serverSettingsService.getSettings.pipe(
-    Effect.map((settings) => ({
-      worktreesDirectory: settings.worktreesDirectory,
-      fastCheckout: settings.fastWorktreeCheckout,
-    })),
-    Effect.orElseSucceed(() => ({ worktreesDirectory: "", fastCheckout: false })),
+  const worktreeRoots = yield* makeWorktreeRoots(
+    threads.getThreadWorktreePaths({ includeArchived: true, inFlightOnly: true }).pipe(
+      Effect.map((rows) => rows.map((row) => row.worktreePath)),
+      Effect.orElseSucceed(() => []),
+    ),
   );
+  // A generated path takes the least loaded root; an explicit path (recreation) keeps its own.
+  const createManagedWorktree = Effect.fnUntraced(function* (
+    input: VcsCreateWorktreeInput,
+    options: GitVcsDriver.CreateWorktreeOptions,
+    context: { readonly cwd: string; readonly threadId?: ThreadId | undefined } = input,
+  ) {
+    const resolved = yield* projectSettingsFor(context).pipe(
+      Effect.map(({ settings }) => settings),
+      Effect.orElseSucceed(() => null),
+    );
+    const create = (worktreesRoot?: string) =>
+      gitCore.createWorktree(input, {
+        fastCheckout: resolved?.fastWorktreeCheckout ?? false,
+        submodules: resolved?.worktreeSubmodules ?? null,
+        ...options,
+        ...(worktreesRoot === undefined ? {} : { worktreesRoot }),
+      });
+    if (input.path != null) return yield* create();
+    return yield* Effect.scoped(
+      worktreeRoots
+        .reserve(resolved?.worktreeRoots ?? [], input.cwd)
+        .pipe(Effect.flatMap((root) => create(root))),
+    );
+  });
+  const getWorktreeRoots: GitManager["Service"]["getWorktreeRoots"] = Effect.fn(
+    "GitManager.getWorktreeRoots",
+  )(function* (projectId) {
+    const settings = yield* serverSettingsService.getSettings.pipe(
+      Effect.orElseSucceed(() => null),
+    );
+    const roots =
+      settings === null ? [] : resolveProjectSettings(settings, projectId).settings.worktreeRoots;
+    return (yield* worktreeRoots.describe(roots)).map(
+      ({ root, state, freeBytes, activeThreads }) => ({ root, state, freeBytes, activeThreads }),
+    );
+  });
   // Turning fast checkout off deletes its cache right away, not at the next worktree.
   yield* serverSettingsService.streamChanges.pipe(
     Stream.map((settings) => settings.fastWorktreeCheckout),
@@ -1162,18 +1203,7 @@ export const make = Effect.gen(function* () {
   const createWorktree: GitManager["Service"]["createWorktree"] = Effect.fn(
     "GitManager.createWorktree",
   )(function* (input, options) {
-    const submodules =
-      options?.submodules !== undefined
-        ? options.submodules
-        : yield* projectSettingsFor(input).pipe(
-            Effect.map(({ settings }) => settings.worktreeSubmodules),
-            Effect.orElseSucceed(() => null),
-          );
-    const result = yield* gitCore.createWorktree(input, {
-      ...(yield* readWorktreeCreationSettings),
-      ...options,
-      submodules,
-    });
+    const result = yield* createManagedWorktree(input, options ?? {});
     if (input.newRefName && input.baseRefName) {
       yield* shareBranchBase(input.cwd, input.newRefName);
     }
@@ -1183,7 +1213,10 @@ export const make = Effect.gen(function* () {
   const prepareWorktreeCheckout: GitManager["Service"]["prepareWorktreeCheckout"] = Effect.fn(
     "GitManager.prepareWorktreeCheckout",
   )(function* (cwd, refName) {
-    const { fastCheckout } = yield* readWorktreeCreationSettings;
+    const fastCheckout = yield* projectSettingsFor({ cwd }).pipe(
+      Effect.map(({ settings }) => settings.fastWorktreeCheckout),
+      Effect.orElseSucceed(() => false),
+    );
     return fastCheckout === true
       ? yield* gitCore.prepareWorktreeCheckout(cwd, refName)
       : Effect.succeed(null);
@@ -4792,20 +4825,14 @@ export const make = Effect.gen(function* () {
       const createPullRequestWorktree = Effect.fn("createPullRequestWorktree")(function* (
         onWorktreeClaimed?: (path: string) => Effect.Effect<void>,
       ) {
-        const create = gitCore.createWorktree(
+        const create = createManagedWorktree(
           {
             cwd: input.cwd,
             refName: localPullRequestBranch,
             path: null,
           },
-          {
-            ...(onWorktreeClaimed ? { progress: { onWorktreeClaimed } } : {}),
-            ...(yield* readWorktreeCreationSettings),
-            submodules: yield* projectSettingsFor(input).pipe(
-              Effect.map(({ settings }) => settings.worktreeSubmodules),
-              Effect.orElseSucceed(() => null),
-            ),
-          },
+          onWorktreeClaimed ? { progress: { onWorktreeClaimed } } : {},
+          input,
         );
         return yield* create.pipe(
           Effect.catchTags({
@@ -5310,6 +5337,7 @@ export const make = Effect.gen(function* () {
     prepareWorktreeCheckout,
     updateWorktreeSubmodules,
     readNonDefaultBranch: gitCore.readNonDefaultBranch,
+    getWorktreeRoots,
     localStatus,
     remoteStatus,
     status,

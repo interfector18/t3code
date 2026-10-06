@@ -481,7 +481,8 @@ const make = Effect.gen(function* () {
       headSha,
       stack,
       runId,
-      settings.worktreesDirectory,
+      // A short-lived checkout uses the first configured worktree root.
+      projectSettings.worktreeRoots[0] ?? "",
     ).pipe(
       Effect.flatMap((checkout) =>
         Effect.all(
