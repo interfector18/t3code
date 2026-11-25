@@ -6,7 +6,6 @@ import * as Schema from "effect/Schema";
 import * as TestClock from "effect/testing/TestClock";
 
 import { EnvironmentAuthInvalidError } from "@t3tools/contracts/environmentHttp";
-import { hashTelemetryId } from "@t3tools/shared/telemetryId";
 import {
   bootstrapRemoteBearerSession,
   directWebSocketUrl,
@@ -218,9 +217,7 @@ describe("remote environment authorization", () => {
         },
         { method: "GET", url: "https://remote.example.com/ws", accessToken: "ws-ticket" },
       ]);
-      expect(url).toBe(
-        "wss://remote.example.com/ws?wsTicket=ws-ticket&dpop=proof-2&connectionMethod=relay",
-      );
+      expect(url).toBe("wss://remote.example.com/ws?wsTicket=ws-ticket&dpop=proof-2");
     }),
   );
 
@@ -240,7 +237,7 @@ describe("remote environment authorization", () => {
         { method: "GET", url: "http://192.168.1.50:3773/ws", accessToken: "dpop-access-token" },
       ]);
       expect(result).toEqual({
-        socketUrl: "ws://192.168.1.50:3773/ws?connectionMethod=direct",
+        socketUrl: "ws://192.168.1.50:3773/ws",
         socketHeaders: { authorization: "DPoP dpop-access-token", dpop: "upgrade-proof" },
       });
     }),
@@ -291,7 +288,7 @@ describe("remote environment authorization", () => {
     }),
   );
 
-  it.effect("names the signed-in Connect account and this device by hash only", () =>
+  it.effect("does not attach analytics account or device identifiers to connections", () =>
     Effect.gen(function* () {
       const fetch = recordedFetch(
         Response.json({ ticket: "ws-ticket", expiresAt: "2026-05-01T12:05:00.000Z" }),
@@ -317,8 +314,8 @@ describe("remote environment authorization", () => {
         ),
       );
 
-      expect(url.searchParams.get("clientOwner")).toBe(hashTelemetryId("user_connect"));
-      expect(url.searchParams.get("clientDevice")).toBe(hashTelemetryId("device-1"));
+      expect(url.searchParams.has("clientOwner")).toBe(false);
+      expect(url.searchParams.has("clientDevice")).toBe(false);
       expect(url.toString()).not.toContain("user_connect");
       expect(url.toString()).not.toContain("device-1");
     }),
@@ -391,8 +388,9 @@ describe("remote environment authorization", () => {
       expect(yield* connect).toEqual(expected);
       expect(reads).toBe(0);
       enabled = true;
+      // This fork never reads analytics identities or attaches analytics fields.
       expect(yield* connect).toEqual(expected);
-      expect(reads).toBe(1);
+      expect(reads).toBe(0);
     }),
   );
 });
