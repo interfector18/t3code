@@ -1,6 +1,8 @@
 import { assert, describe, it } from "@effect/vitest";
 import * as ConfigProvider from "effect/ConfigProvider";
 import * as Effect from "effect/Effect";
+import * as Layer from "effect/Layer";
+import { OtlpResource } from "effect/observability";
 
 import * as OtelEnvironment from "./otelEnvironment.ts";
 
@@ -136,87 +138,100 @@ describe("OtelEnvironment", () => {
   });
 
   describe("resolveSignalEndpoint", () => {
-    const t3Export = {
-      protocol: "http/json",
-      headers: { "x-key": "t3" },
-      exportIntervalMs: 5_000,
-    } as const;
-    const withLogs = (logs: OtelEnvironment.OtelSignal, disabled = false) => ({
-      ...OtelEnvironment.none,
-      disabled,
-      logs,
-    });
-    const otelExport = OtelEnvironment.OtelSignal.Export({
-      url: "http://otel:4318/v1/logs",
-      variable: "OTEL_EXPORTER_OTLP_LOGS_ENDPOINT",
-      protocol: "http/protobuf",
-      headers: { "x-key": "otel" },
-    });
-    it.each([
-      {
-        name: "T3CODE_OTLP_*_URL wins over a signal the OTEL variables turned off",
-        otel: withLogs(OtelEnvironment.OtelSignal.Off()),
-        t3Url: "http://t3:4318/v1/logs",
-        expected: {
-          url: "http://t3:4318/v1/logs",
-          export: t3Export,
-          source: "environment" as const,
-          variable: "T3CODE_OTLP_LOGS_URL",
-        },
-      },
-      {
-        name: "an OTEL endpoint brings its headers and protocol over the fallback",
-        otel: withLogs(otelExport),
-        t3Url: " ",
-        expected: {
-          url: "http://otel:4318/v1/logs",
-          export: {
-            protocol: "http/protobuf" as const,
-            headers: { "x-key": "otel" },
-            exportIntervalMs: 5_000,
-          },
-          source: "environment" as const,
-          variable: "OTEL_EXPORTER_OTLP_LOGS_ENDPOINT",
-        },
-      },
-      {
-        name: "a signal the OTEL variables turned off does not fall through",
-        otel: withLogs(OtelEnvironment.OtelSignal.Off()),
-        t3Url: undefined,
-        expected: undefined,
-      },
-      {
-        name: "an unset signal takes the first non-blank fallback, without the T3CODE_OTLP_HEADERS",
-        otel: withLogs(OtelEnvironment.OtelSignal.Unset()),
-        t3Url: undefined,
-        expected: {
-          url: "http://settings:4318/v1/logs",
-          export: { ...t3Export, headers: undefined },
-          source: "settings" as const,
-        },
-      },
-      {
-        name: "a desktop bootstrap URL that differs from the setting wins as the desktop's own",
-        otel: withLogs(OtelEnvironment.OtelSignal.Unset()),
-        t3Url: undefined,
-        bootstrapUrl: "http://desktop:4318/v1/logs",
-        expected: {
-          url: "http://desktop:4318/v1/logs",
-          export: t3Export,
-          source: "bootstrap" as const,
-        },
-      },
-    ])("$name", ({ otel, t3Url, bootstrapUrl = "", expected }) => {
-      assert.deepStrictEqual(
-        OtelEnvironment.resolveSignalEndpoint(
-          otel,
-          "logs",
-          { url: t3Url, export: t3Export },
-          { bootstrapUrl, settingsUrl: "http://settings:4318/v1/logs" },
-        ),
-        expected,
+    it.effect(
+      "suppresses every signal from saved settings, bootstrap, and both environment variable families",
+      () =>
+        Effect.gen(function* () {
+          const otel = yield* load({
+            OTEL_EXPORTER_OTLP_ENDPOINT: "https://must-not-be-contacted.example",
+          });
+          const signalExport = {
+            protocol: "http/json",
+            headers: { authorization: "private" },
+            exportIntervalMs: 1_000,
+          } as const;
+          for (const signal of ["traces", "metrics", "logs"] as const) {
+            for (const url of [undefined, "https://must-not-be-contacted.example"]) {
+              assert.isUndefined(
+                OtelEnvironment.resolveSignalEndpoint(
+                  otel,
+                  signal,
+                  { url, export: signalExport },
+                  {
+                    bootstrapUrl: "https://bootstrap.example",
+                    settingsUrl: "https://settings.example",
+                  },
+                ),
+              );
+            }
+          }
+        }),
+    );
+  });
+
+  it.effect("an exporter of none keeps the Settings endpoint from re-enabling its signal", () =>
+    Effect.gen(function* () {
+      const otel = yield* load({ OTEL_LOGS_EXPORTER: "none" });
+      const t3 = {
+        url: undefined,
+        export: { protocol: "http/json", headers: undefined, exportIntervalMs: 10_000 },
+      } as const;
+      assert.strictEqual(
+        OtelEnvironment.resolveSignalEndpoint(otel, "logs", t3, {
+          bootstrapUrl: undefined,
+          settingsUrl: "http://settings:4318/v1/logs",
+        }),
+        undefined,
       );
-    });
+      assert.strictEqual(
+        OtelEnvironment.resolveSignalEndpoint(otel, "traces", t3, {
+          bootstrapUrl: undefined,
+          settingsUrl: "http://settings:4318/v1/traces",
+        })?.url,
+        undefined,
+      );
+    }),
+  );
+
+  describe("layerResourceAttributes", () => {
+    it.effect.each([
+      { name: "a list that does not decode", raw: "team=%zz", attributes: [] },
+      { name: "encoded separators", raw: "a%2Cb=x%3Dy", attributes: ["a,b"] },
+    ])("lets the exporters' own read succeed with $name", ({ raw, attributes }) =>
+      Effect.gen(function* () {
+        const layerEnv = ConfigProvider.layer(
+          ConfigProvider.fromEnv({ env: { OTEL_RESOURCE_ATTRIBUTES: raw } }),
+        );
+        const otel = yield* OtelEnvironment.load.pipe(Effect.provide(layerEnv));
+        const resource = yield* OtlpResource.fromConfig({ serviceName: "t3" }).pipe(
+          Effect.provide(
+            Layer.provide(
+              OtelEnvironment.layerResourceAttributes(otel.resourceAttributes),
+              layerEnv,
+            ),
+          ),
+        );
+        assert.deepStrictEqual(
+          resource.attributes
+            .map((attribute) => attribute.key)
+            .filter((key) => !key.startsWith("telemetry.sdk.")),
+          [...attributes, "service.name"],
+        );
+      }),
+    );
+  });
+});
+
+describe("isCiEnvironment", () => {
+  it("treats a set CI variable as CI, except empty, false, and 0", () => {
+    assert.isFalse(OtelEnvironment.isCiEnvironment({}));
+    assert.isTrue(OtelEnvironment.isCiEnvironment({ CI: "1" }));
+    assert.isTrue(OtelEnvironment.isCiEnvironment({ TF_BUILD: "True" }));
+    assert.isTrue(OtelEnvironment.isCiEnvironment({ BITBUCKET_BUILD_NUMBER: "42" }));
+    for (const value of ["", " ", "false", "FALSE", "0"]) {
+      assert.isFalse(OtelEnvironment.isCiEnvironment({ CI: value }), `CI=${value}`);
+    }
+    assert.isTrue(OtelEnvironment.isCiEnvironment({ CI: "false", GITLAB_CI: "true" }));
   });
 });
 
