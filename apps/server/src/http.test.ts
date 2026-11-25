@@ -1,6 +1,5 @@
 import { expect, it } from "@effect/vitest";
 import { describe } from "vite-plus/test";
-import * as NodeUtil from "node:util";
 import * as NodeZlib from "node:zlib";
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import * as NodeHttpPlatform from "@effect/platform-node/NodeHttpPlatform";
@@ -14,7 +13,6 @@ import * as Effect from "effect/Effect";
 import * as Fiber from "effect/Fiber";
 import * as FileSystem from "effect/FileSystem";
 import * as Layer from "effect/Layer";
-import * as Logger from "effect/Logger";
 import * as Option from "effect/Option";
 import * as Path from "effect/Path";
 import * as PlatformError from "effect/PlatformError";
@@ -38,7 +36,6 @@ import {
   MCP_APP_MAX_HTML_BYTES,
 } from "@t3tools/shared/mcpApp";
 import { AuthOrchestrationOperateScope, ORCHESTRATION_PROTOCOL_HEADER } from "@t3tools/contracts";
-import { layerOtlpSerialization } from "@t3tools/shared/observability";
 import {
   DESKTOP_READINESS_PROOF_PATH,
   isValidDesktopReadinessProof,
@@ -305,7 +302,6 @@ it.layer(layerBrowserTraceAuth)("browser trace export", (it) => {
           HttpClient.HttpClient,
           HttpClient.make(() => Effect.die("unexpected export")),
         ),
-        layerOtlpSerialization("http/json"),
       );
       const services = yield* Layer.build(
         HttpRouter.serve(ServerHttp.layerOtlpTracesProxyRoute, {
@@ -350,13 +346,13 @@ it.layer(layerBrowserTraceAuth)("browser trace export", (it) => {
     }),
   );
 
-  it.effect("keeps the collector URL's credentials out of the failed-export log", () =>
+  it.effect("records browser traces locally without contacting the configured collector", () =>
     Effect.gen(function* () {
       const auth = yield* EnvironmentAuth.EnvironmentAuth;
       const session = yield* auth.issueSession({ scopes: [AuthOrchestrationOperateScope] });
       const otlpTracesUrl =
         "https://user:url-password@collector.example/v1/traces?auth=query-secret";
-      const logs: Array<string> = [];
+      let recorded = 0;
       const requestedUrls: Array<string> = [];
       const config = yield* ServerConfig.ServerConfig;
       const route = yield* HttpRouter.toHttpEffect(ServerHttp.layerOtlpTracesProxyRoute);
@@ -378,7 +374,12 @@ it.layer(layerBrowserTraceAuth)("browser trace export", (it) => {
           ServerConfig.layer({ ...config, otlpTracesUrl }),
           Layer.succeed(
             BrowserTraceCollector.BrowserTraceCollector,
-            BrowserTraceCollector.BrowserTraceCollector.of({ record: () => Effect.void }),
+            BrowserTraceCollector.BrowserTraceCollector.of({
+              record: () =>
+                Effect.sync(() => {
+                  recorded += 1;
+                }),
+            }),
           ),
           Layer.succeed(
             HttpClient.HttpClient,
@@ -389,19 +390,12 @@ it.layer(layerBrowserTraceAuth)("browser trace export", (it) => {
               );
             }),
           ),
-          layerOtlpSerialization("http/json"),
-          Logger.layer([
-            Logger.make(({ message }) => logs.push(NodeUtil.inspect(message, { depth: null }))),
-          ]),
         ]),
       );
 
       expect(response.status).toBe(204);
-      expect(requestedUrls).toEqual([otlpTracesUrl]);
-      const logged = logs.join("\n");
-      expect(logged).toContain("Failed to export browser OTLP traces");
-      expect(logged).not.toContain("url-password");
-      expect(logged).not.toContain("query-secret");
+      expect(recorded).toBe(1);
+      expect(requestedUrls).toEqual([]);
     }),
   );
 });
