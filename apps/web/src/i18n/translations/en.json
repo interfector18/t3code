@@ -13318,5 +13318,6 @@
   "5fa1bf9356566f49": "Open the chat this capture came from and try again.",
   "fe58cbefbe807434": "Retry or remove failed file uploads before stashing this prompt",
   "987dc6b9898eff50": "Workflow run",
-  "cc33fdbe7deb587e": "Select a run first"
+  "cc33fdbe7deb587e": "Select a run first",
+  "0e7c2d8a26317d6b": "Outbound telemetry is unavailable in this fork. Diagnostics stay on your machines."
 }
