@@ -13254,5 +13254,6 @@
   "9a0d4e2bbb72187d": "Para pegar um bloco, pressione Espaço ou Enter. Mova-o com as setas, solte-o com Espaço ou Enter e cancele com Esc.",
   "e4ed2fe1630d8098": "{item} está sobre {target}.",
   "b0fd34adb523d69c": "{item} solto em {target}.",
-  "f8dbc1bf18416476": "{item} voltou ao seu lugar."
+  "f8dbc1bf18416476": "{item} voltou ao seu lugar.",
+  "0e7c2d8a26317d6b": "A telemetria de saída não está disponível neste fork. Os diagnósticos permanecem nas suas máquinas."
 }
