@@ -1,3 +1,16 @@
+diff --git a/android/src/main/java/expo/modules/clerk/ClerkExpoModule.kt b/android/src/main/java/expo/modules/clerk/ClerkExpoModule.kt
+index c6e6bef..facf0a7 100644
+--- a/android/src/main/java/expo/modules/clerk/ClerkExpoModule.kt
++++ b/android/src/main/java/expo/modules/clerk/ClerkExpoModule.kt
+@@ -121,7 +121,7 @@ class ClerkExpoModule : Module() {
+         }
+ 
+         // JS owns client state. The native foreground refresh races SSO completion and mints duplicate clients (#9217).
+-        val options = ClerkConfigurationOptions(proxyUrl = proxyUrl).withForegroundRefreshDisabled()
++        val options = ClerkConfigurationOptions(proxyUrl = proxyUrl, telemetryEnabled = false).withForegroundRefreshDisabled()
+         return (if (updateRequiredViewEnabled) options else options.withUpdateRequiredViewDisabled())
+             .withCustomHeaders(customHeaders)
+     }
 diff --git a/ios/ClerkAuthNativeView.swift b/ios/ClerkAuthNativeView.swift
 index 1c1941b..496579b 100644
 --- a/ios/ClerkAuthNativeView.swift
@@ -16,6 +29,22 @@ index 1c1941b..496579b 100644
        : nil
  
      return ClerkNativeBridge.shared.makeAuthViewController(
+diff --git a/ios/ClerkNativeBridge.swift b/ios/ClerkNativeBridge.swift
+index 57c5fee..c564edb 100644
+--- a/ios/ClerkNativeBridge.swift
++++ b/ios/ClerkNativeBridge.swift
+@@ -682,9 +682,10 @@ final class ClerkNativeBridge {
+   private static func makeClerkOptions(proxyUrl: String?) -> Clerk.Options {
+     let middleware = Clerk.Options.MiddlewareConfig(request: [ClerkExpoHeaderMiddleware()])
+     guard let service = keychainService else {
+-      return .init(proxyUrl: proxyUrl, middleware: middleware, updateRequiredViewEnabled: updateRequiredViewEnabled)
++      return .init(telemetryEnabled: false, proxyUrl: proxyUrl, middleware: middleware, updateRequiredViewEnabled: updateRequiredViewEnabled)
+     }
+     return .init(
++      telemetryEnabled: false,
+       keychainConfig: .init(service: service),
+       proxyUrl: proxyUrl,
+       middleware: middleware,
 diff --git a/ios/ClerkNativeViewHost.swift b/ios/ClerkNativeViewHost.swift
 index 4e6540a..7429f0c 100644
 --- a/ios/ClerkNativeViewHost.swift
