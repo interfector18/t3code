@@ -3,14 +3,9 @@ import "./src/features/development/render-counter-entry";
 import "./src/features/development/behavior-probe-entry";
 // The keychain, the key for requests and the database take as long to answer as all of the below.
 import "./src/launch-reads-entry";
-// Crash reporting loads preferences, which can load GT and capture Hermes's Intl constructors.
 import "./src/i18n/intl-polyfills";
 import "./src/features/files/text-decoder-polyfill";
 import "./src/i18n/initializeI18n";
-// Record errors thrown while the rest of the app loads. Importing expo-observe installs its handler,
-// and only a bare import loads here (see `metro.base.js`).
-import "expo-observe";
-import "./src/features/observability/observe";
 import { runWhenFibersWait } from "@t3tools/client-runtime/platform";
 // Pin the splash screen and start storage/connection startup before evaluating App's UI graph.
 import { waitForEarlyStartup } from "./src/startup";

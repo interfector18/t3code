@@ -9,14 +9,11 @@ import {
 } from "@t3tools/contracts/auth";
 import type { ClientConnectionMethod } from "@t3tools/contracts/baseSchemas";
 import { encodeOAuthScope } from "@t3tools/shared/oauthScope";
-import { hashTelemetryId } from "@t3tools/shared/telemetryId";
 import { withSearchParams } from "@t3tools/shared/url";
 import * as Effect from "effect/Effect";
-import * as Option from "effect/Option";
 import * as Redacted from "effect/Redacted";
 import * as Schema from "effect/Schema";
 import { environmentEndpointUrl } from "../environment/endpoint.ts";
-import * as ClientCapabilities from "../platform/capabilities.ts";
 import {
   executeEnvironmentHttpRequest,
   hedgeIdempotentRequest,
@@ -60,88 +57,20 @@ const CLIENT_ANALYTICS_PARAMS = [
 ] as const;
 type ClientAnalyticsParams = { [Name in (typeof CLIENT_ANALYTICS_PARAMS)[number]]?: string };
 
-/** Only analytics uses these fields. A remote host can have a different telemetry level. */
-export const clientAnalyticsParams = Effect.fnUntraced(function* (
-  clientMetadata: AuthClientPresentationMetadata | undefined,
-  connectionMethod?: ClientConnectionMethod,
-) {
-  const analytics = yield* ClientCapabilities.AnalyticsDevice;
-  const params: ClientAnalyticsParams = {};
-  if (analytics.enabled?.() === false) return params;
-  const session = yield* Effect.serviceOption(ClientCapabilities.CloudSession);
-  const account = Option.isSome(session) ? yield* session.value.identity : Option.none();
-  const device = yield* analytics.id;
-  // The user may have turned telemetry off while the device read secure storage.
-  if (analytics.enabled?.() === false) return params;
+/** Only analytics reads these fields, so this fork never attaches them to a connection. */
+export const clientAnalyticsParams = (
+  _clientMetadata: AuthClientPresentationMetadata | undefined,
+  _connectionMethod?: ClientConnectionMethod,
+): Effect.Effect<ClientAnalyticsParams> => Effect.succeed({});
 
-  if (clientMetadata?.surface) {
-    params.clientSurface = clientMetadata.surface;
-  }
-  if (clientMetadata?.appVersion) {
-    params.clientAppVersion = clientMetadata.appVersion;
-  }
-  if (clientMetadata?.deviceType) {
-    const deviceType =
-      clientMetadata.deviceType === "mobile"
-        ? "phone"
-        : clientMetadata.deviceType === "desktop" || clientMetadata.deviceType === "tablet"
-          ? clientMetadata.deviceType
-          : "unknown";
-    params.clientDeviceType = deviceType;
-  }
-  if (clientMetadata?.os) {
-    params.clientOs = clientMetadata.os;
-  }
-  if (clientMetadata?.surface === "web") {
-    if (clientMetadata.webDeployment) {
-      params.clientWebDeployment = clientMetadata.webDeployment;
-    }
-    if (clientMetadata.browser) {
-      params.clientBrowser = clientMetadata.browser;
-    }
-  }
-  if (clientMetadata?.surface === "mobile") {
-    if (clientMetadata.osMajorVersion !== undefined) {
-      params.clientOsMajorVersion = String(clientMetadata.osMajorVersion);
-    }
-    if (clientMetadata.deviceModel) {
-      params.clientDeviceModel = clientMetadata.deviceModel;
-    }
-  }
-  if (connectionMethod) {
-    params.connectionMethod = connectionMethod;
-  }
-  const labs = analytics.labs?.() ?? [];
-  if (labs.length > 0) {
-    params.clientLabs = labs.join(",");
-  }
-  if (Option.isSome(account)) {
-    params.clientOwner = hashTelemetryId(account.value.accountId);
-  }
-  if (Option.isSome(device)) {
-    params.clientDevice = hashTelemetryId(device.value);
-  }
-  return params;
-});
-
-/**
- * A socket URL as this device's telemetry level allows it now. The level can drop between the
- * time the URL is built and the time the socket opens.
- */
-export const currentClientAnalyticsParams = Effect.fnUntraced(function* (socketUrl: string) {
-  const analytics = yield* ClientCapabilities.AnalyticsDevice;
-  if (analytics.enabled?.() === false) {
-    return withSearchParams(
+/** A socket URL without analytics fields, including any a stale URL still carries. */
+export const currentClientAnalyticsParams = (socketUrl: string) =>
+  Effect.sync(() =>
+    withSearchParams(
       socketUrl,
       Object.fromEntries(CLIENT_ANALYTICS_PARAMS.map((name) => [name, undefined])),
-    );
-  }
-  // The toggles can change after the URL is built, so the list is the current one.
-  const labs = analytics.labs?.() ?? [];
-  return withSearchParams(socketUrl, {
-    clientLabs: labs.length > 0 ? labs.join(",") : undefined,
-  });
-});
+    ),
+  );
 
 export const exchangeRemoteDpopAccessToken = Effect.fn(
   "clientRuntime.authorization.exchangeRemoteDpopAccessToken",
