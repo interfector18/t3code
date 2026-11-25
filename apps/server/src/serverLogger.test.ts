@@ -3,6 +3,7 @@ import * as NodeServices from "@effect/platform-node/NodeServices";
 import { assert, describe, it } from "@effect/vitest";
 
 import { ExternalLauncherBrowserSpawnError } from "@t3tools/contracts/editor";
+import * as OtelEnvironment from "@t3tools/shared/otelEnvironment";
 import * as Cause from "effect/Cause";
 import * as Effect from "effect/Effect";
 import * as Exit from "effect/Exit";
@@ -119,7 +120,26 @@ const printedLines = Effect.map(TestConsole.logLines, (lines) =>
 );
 
 describe("ServerLoggerLive", () => {
-  it.effect("exports logged request failures without their connection tickets", () =>
+  it.effect(
+    "never uploads server logs even with an export endpoint and operator identity configured",
+    () =>
+      Effect.gen(function* () {
+        const { bodies } = yield* logInSpanThrough(
+          {
+            otlpLogsUrl: "https://collector.example.com/v1/logs",
+            mode: "desktop",
+            otelEnvironment: {
+              ...OtelEnvironment.none,
+              resourceAttributes: { "service.instance.id": "pod-7" },
+            },
+          },
+          Effect.logInfo("server ready"),
+        );
+        assert.deepStrictEqual(bodies, []);
+      }),
+  );
+
+  it.effect("keeps logged request failures local even with an export endpoint", () =>
     Effect.gen(function* () {
       const { bodies } = yield* logInSpanThrough(
         { otlpLogsUrl: "https://collector.example.com/v1/logs" },
@@ -130,10 +150,7 @@ describe("ServerLoggerLive", () => {
         ),
       );
 
-      const body = bodies.join("\n");
-      assert.include(body, "wsTicket=<redacted>&dpop=<redacted>");
-      assert.notInclude(body, "ticket-secret");
-      assert.notInclude(body, "proof-secret");
+      assert.deepStrictEqual(bodies, []);
     }),
   );
 
@@ -144,16 +161,14 @@ describe("ServerLoggerLive", () => {
       Effect.andThen(logBrowserAutoOpenUnavailable),
     );
 
-    it.effect("prints the full URL but keeps its token out of exported log records", () =>
+    it.effect("prints the full pairing URL locally without exporting any logs", () =>
       Effect.gen(function* () {
         const { bodies } = yield* logInSpanThrough(
           { otlpLogsUrl: "https://collector.example.com/v1/logs" },
           announce,
         );
 
-        const body = bodies.join("\n");
-        assert.include(body, "Authentication required");
-        assert.notInclude(body, pairingToken);
+        assert.deepStrictEqual(bodies, []);
         const printed = yield* printedLines;
         assert.isTrue(printed.some((line) => line.trim() === `pairingUrl: ${pairingUrl}`));
       }).pipe(Effect.provide(TestConsole.layer)),
