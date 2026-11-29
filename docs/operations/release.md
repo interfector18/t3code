@@ -173,6 +173,11 @@ or claiming installation/activation. Include mobile changes when relevant. Set `
 to the last published nightly tag and `upstreamBase` to this release's upstream commit.
 CI rejects a missing or stale summary instead of silently recycling old notes.
 
+Keep changelogs limited to changes in that release. Standing installation instructions,
+platform-support lists, unchanged fork-feature inventories, and fleet activation or
+verification reminders belong in this runbook and the release handoff, not highlights
+or generated footers. Mention them only when the release actually changes that behavior.
+
 The script adds counts and expandable commit references from the last published nightly,
 separating upstream changes from new, updated, and removed fork patches; patch-equivalent
 rebased commits are not new changes. Publication needs full commit history, release tags,

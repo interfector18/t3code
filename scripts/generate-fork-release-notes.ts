@@ -171,8 +171,6 @@ export function formatForkReleaseNotes(
     "",
     `Build: [${ref.slice(0, 10)}](https://github.com/${repository}/commit/${ref}). Upstream base: [${changes.upstreamBase.slice(0, 10)}](https://github.com/${upstreamRepository}/commit/${changes.upstreamBase}).`,
     "",
-    "Windows ARM64 and Linux x64/ARM64 desktop builds; Linux x64/ARM64 server archives include collectors and checksums. WSL runtime is not bundled. Android preview delivery is separate; these notes do not assert phone installation or fleet activation.",
-    "",
   );
   return lines.join("\n");
 }
