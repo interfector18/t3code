@@ -1,13 +1,12 @@
 {
-  "previousRelease": "v0.1.13-nightly.20261128.87",
-  "upstreamBase": "ac0ea0f7e1654e9e77103e6982f90acdfd5cca31",
+  "previousRelease": "v0.1.13-nightly.20261128.88",
+  "upstreamBase": "213cd2e025cedc4a94b197105a016fb6dbe095f7",
   "highlights": [
-    "**Session and message recovery:** Re-importing a deleted Claude Code or Codex session restores its thread, delivered queued messages hidden by an old cache become visible again, and editing queued commands preserves them as text. Delegated work no longer triggers premature completion alerts.",
-    "**Worktrees and service reliability:** Reftable repositories retain imported branches and refresh changes after terminal branch switches or soft resets; worktree creation refuses ancestor repositories. Service restart and update commands distinguish unreadable homes from missing or mismatched services. Hung GitHub token lookups no longer stall MCP connections.",
-    "**Fresh and predictable file previews:** Refreshing workspace files reloads open PDF, HTML, large-text and Markdown image previews. File-local Select all, merged-cell CSV export, Unicode table alignment, hidden spreadsheet rows/columns and several document extraction cases receive fixes.",
-    "**Mobile and desktop polish:** Android/mobile Scroll to end no longer consumes the next tap, composer image previews stay closed after dismissal, and iOS keeps its tab dock hidden over detail screens. Desktop pairing recognizes NetBird VPN addresses; web composer, stash, shortcut and draft-selection behavior receives focused fixes.",
-    "**Storage and local diagnostics:** Old-log cleanup now removes provider-event logs belonging to deleted threads; this is not a general database compaction change. Overload warnings no longer label a busy process as using zero cores. Local collectors and Traces remain available without restoring outbound telemetry.",
-    "**Fork features retained:** Multi-project filtering, project working/snooze controls, balanced project worktree roots, managed server updates and no-outbound-telemetry safeguards remain. This rebase required no conflict resolutions or feature removals.",
-    "**Availability is not activation:** Desktop and server releases are offered through the existing updater UI; no fleet server is restarted by publication. Android preview delivery remains an in-place APK update through the existing Syncthing folder, not proof of phone installation."
+    "**Customizable sidebar rows:** Web and mobile can configure thread-row content and layout, including a live preview. Existing project working and snooze actions remain alongside the new row customization.",
+    "**More targeted agent tools:** MCP servers and skills can be selected per thread with settings defaults. Agents can add or switch project-scoped MCP servers, and server definitions can reference environment variables instead of storing keys in settings.json.",
+    "**Source-control workflows:** Forgejo pull requests can auto-merge once checks pass. GitLab gains CI job inspection and retry actions; pull-request timeline, branch selection, and diff-view interactions receive fixes.",
+    "**Recovery and cleanup:** Checkpoint cleanup avoids enumerating active threads' refs. Starting terminals remain available for reattachment, evicted terminals disappear from connected clients, and replayed thread launches retain their model selection. Scheduled worktree tasks in non-Git projects run at the project root.",
+    "**Mobile, desktop and preview fixes:** Mobile fixes cover issue-pagination retries, iOS quote-sheet keyboard layout, PDF names containing # or ?, and limits refreshes with comma-containing environment IDs. macOS updates reuse unchanged fonts and models. Document previews, table copying, Unicode handling and provider-settings keyboard actions receive numerous correctness fixes.",
+    "**Cleaner release notes:** Changelogs no longer append standing installation/platform guidance or repeat fleet-activation reminders; those remain in the release runbook and handoff."
   ]
 }
