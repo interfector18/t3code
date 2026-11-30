@@ -1,12 +1,10 @@
 {
-  "previousRelease": "v0.1.13-nightly.20261128.88",
-  "upstreamBase": "213cd2e025cedc4a94b197105a016fb6dbe095f7",
+  "previousRelease": "v0.1.13-nightly.20261129.89",
+  "upstreamBase": "f072e60e3d7313169d2ab5bafbafc06bbc0673bb",
   "highlights": [
-    "**Customizable sidebar rows:** Web and mobile can configure thread-row content and layout, including a live preview. Existing project working and snooze actions remain alongside the new row customization.",
-    "**More targeted agent tools:** MCP servers and skills can be selected per thread with settings defaults. Agents can add or switch project-scoped MCP servers, and server definitions can reference environment variables instead of storing keys in settings.json.",
-    "**Source-control workflows:** Forgejo pull requests can auto-merge once checks pass. GitLab gains CI job inspection and retry actions; pull-request timeline, branch selection, and diff-view interactions receive fixes.",
-    "**Recovery and cleanup:** Checkpoint cleanup avoids enumerating active threads' refs. Starting terminals remain available for reattachment, evicted terminals disappear from connected clients, and replayed thread launches retain their model selection. Scheduled worktree tasks in non-Git projects run at the project root.",
-    "**Mobile, desktop and preview fixes:** Mobile fixes cover issue-pagination retries, iOS quote-sheet keyboard layout, PDF names containing # or ?, and limits refreshes with comma-containing environment IDs. macOS updates reuse unchanged fonts and models. Document previews, table copying, Unicode handling and provider-settings keyboard actions receive numerous correctness fixes.",
-    "**Cleaner release notes:** Changelogs no longer append standing installation/platform guidance or repeat fleet-activation reminders; those remain in the release runbook and handoff."
+    "**Multi-project filtering:** Click or press Enter on projects in the sidebar filter to add or remove them. The picker stays open so you can build a selection.",
+    "**Continue work across machines:** Move a thread to a linked machine and choose its destination checkout. Thread moves continue if the client disconnects.",
+    "**More reliable worktrees and sessions:** Worktree setup can retry after interruption, and builds of new worktrees better handle Git submodules. ACP sessions recover in a fresh session when loading loses the agent connection.",
+    "**Everyday fixes:** Draft rows follow the configured sidebar height, provider badges fit without clipping, and the right panel restores its saved width after the window widens. Mobile shows corrected browser tab counts in Russian."
   ]
 }
