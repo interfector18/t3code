@@ -8,6 +8,7 @@ import {
   PinIcon,
   PinOffIcon,
   RouteIcon,
+  SquareTerminalIcon,
 } from "lucide-react";
 import { useAtomValue } from "@effect/atom-react";
 import { useEffect, useEffectEvent, useState } from "react";
@@ -38,6 +39,7 @@ import { useSearchableSetting } from "./settingsSearch";
 import { EnvironmentIconMenu } from "./EnvironmentIconPicker";
 import { EnvironmentRoutesList } from "./EnvironmentRoutesList";
 import { RenameEnvironmentDialog } from "./RenameEnvironmentDialog";
+import { EditorSshHostDialog } from "./EditorSshHostDialog";
 import {
   ConnectionDiagnosisPanel,
   ConnectionDiagnosisSummary,
@@ -175,6 +177,7 @@ export function SavedBackendListRow({
   const [permissionsOpen, setPermissionsOpen] = useState(false);
   const [diagnosisOpen, setDiagnosisOpen] = useState(false);
   const [renameOpen, setRenameOpen] = useState(false);
+  const [editorSshHostOpen, setEditorSshHostOpen] = useState(false);
   const environmentId = environment.environmentId;
   const unsupported = environment.connection.phase === "unsupported";
   const blocked = unsupported && !hasSavedBearerRoute(environment.entry);
@@ -511,6 +514,10 @@ export function SavedBackendListRow({
             <RouteIcon />
             {routesOpen ? gt`Hide routes` : gt`Routes`}
           </MenuItem>
+          <MenuItem onClick={() => setEditorSshHostOpen(true)}>
+            <SquareTerminalIcon />
+            <T>Editor SSH host…</T>
+          </MenuItem>
           {mcpUrl ? (
             <MenuItem onClick={() => copyMcpUrl(mcpUrl, { url: mcpUrl })}>
               <T>Copy MCP URL</T>
@@ -527,6 +534,11 @@ export function SavedBackendListRow({
           </MenuItem>
         </MenuPopup>
       </Menu>
+      <EditorSshHostDialog
+        open={editorSshHostOpen}
+        onOpenChange={setEditorSshHostOpen}
+        environmentId={environmentId}
+      />
       <RenameEnvironmentDialog
         open={renameOpen}
         onOpenChange={setRenameOpen}
