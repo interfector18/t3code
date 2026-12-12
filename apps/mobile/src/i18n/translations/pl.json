@@ -9056,5 +9056,8 @@
   "57cdf8a072906efa": ["Różnie · nie sprawdzono ", ["environment"]],
   "b6a3887f9f88accc": ["Różnie · połączono na ", ["count"], " z ", ["total"]],
   "48f84d1e9a268072": ["Różnie · zalogowano na ", ["count"], " z ", ["total"]],
-  "e093287cf174e3bb": "Brak uprawnień do zmiany"
+  "e093287cf174e3bb": "Brak uprawnień do zmiany",
+  "2efc3a752cd1f1d3": [["count", "plural", { "one": [["count"], " project"], "other": [["count"], " projects"] }]],
+  "95777969dc4e701b": "Show threads from every project",
+  "e2e75fe12dd848ec": "selected projects"
 }

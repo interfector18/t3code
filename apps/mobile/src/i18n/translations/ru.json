@@ -8867,5 +8867,8 @@
   "57cdf8a072906efa": ["Различается · не удалось проверить ", ["environment"]],
   "b6a3887f9f88accc": ["Различается · подключено на ", ["count"], " из ", ["total"]],
   "48f84d1e9a268072": ["Различается · вход выполнен на ", ["count"], " из ", ["total"]],
-  "e093287cf174e3bb": "Нет прав на изменение"
+  "e093287cf174e3bb": "Нет прав на изменение",
+  "2efc3a752cd1f1d3": [["count", "plural", { "one": [["count"], " project"], "other": [["count"], " projects"] }]],
+  "95777969dc4e701b": "Show threads from every project",
+  "e2e75fe12dd848ec": "selected projects"
 }

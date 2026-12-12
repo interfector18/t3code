@@ -8432,5 +8432,8 @@
   "57cdf8a072906efa": ["混在 · ", ["environment"], ": 確認不可"],
   "b6a3887f9f88accc": ["混在 · 接続済み ", ["count"], " / ", ["total"]],
   "48f84d1e9a268072": ["混在 · サインイン済み ", ["count"], " / ", ["total"]],
-  "e093287cf174e3bb": "変更する権限がありません"
+  "e093287cf174e3bb": "変更する権限がありません",
+  "2efc3a752cd1f1d3": [["count", "plural", { "one": [["count"], " project"], "other": [["count"], " projects"] }]],
+  "95777969dc4e701b": "Show threads from every project",
+  "e2e75fe12dd848ec": "selected projects"
 }

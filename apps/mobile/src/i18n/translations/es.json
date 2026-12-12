@@ -8416,5 +8416,8 @@
   "57cdf8a072906efa": ["Mixto · no se pudo comprobar ", ["environment"]],
   "b6a3887f9f88accc": ["Mixto · conectado en ", ["count"], " de ", ["total"]],
   "48f84d1e9a268072": ["Mixto · sesión iniciada en ", ["count"], " de ", ["total"]],
-  "e093287cf174e3bb": "Sin permiso para cambiarlo"
+  "e093287cf174e3bb": "Sin permiso para cambiarlo",
+  "2efc3a752cd1f1d3": [["count", "plural", { "one": [["count"], " project"], "other": [["count"], " projects"] }]],
+  "95777969dc4e701b": "Show threads from every project",
+  "e2e75fe12dd848ec": "selected projects"
 }

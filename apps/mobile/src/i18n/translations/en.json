@@ -7924,5 +7924,8 @@
   "57cdf8a072906efa": ["Mixed · couldn't check ", ["environment"]],
   "b6a3887f9f88accc": ["Mixed · connected on ", ["count"], " of ", ["total"]],
   "48f84d1e9a268072": ["Mixed · signed in on ", ["count"], " of ", ["total"]],
-  "e093287cf174e3bb": "No permission to change it"
+  "e093287cf174e3bb": "No permission to change it",
+  "2efc3a752cd1f1d3": [["count", "plural", { "one": [["count"], " project"], "other": [["count"], " projects"] }]],
+  "95777969dc4e701b": "Show threads from every project",
+  "e2e75fe12dd848ec": "selected projects"
 }

@@ -7696,5 +7696,8 @@
   "57cdf8a072906efa": ["혼합 · ", ["environment"], ": 확인 불가"],
   "b6a3887f9f88accc": ["혼합 · 연결됨 ", ["count"], " / ", ["total"]],
   "48f84d1e9a268072": ["혼합 · 로그인됨 ", ["count"], " / ", ["total"]],
-  "e093287cf174e3bb": "변경 권한 없음"
+  "e093287cf174e3bb": "변경 권한 없음",
+  "2efc3a752cd1f1d3": [["count", "plural", { "one": [["count"], " project"], "other": [["count"], " projects"] }]],
+  "95777969dc4e701b": "Show threads from every project",
+  "e2e75fe12dd848ec": "selected projects"
 }
