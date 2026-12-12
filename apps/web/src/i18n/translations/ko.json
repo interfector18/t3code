@@ -22476,5 +22476,10 @@
   "57e91cba7e43a348": "Never",
   "8f6554871cb350b5": "boring sidebar hide running monitoring active threads project folders",
   "60098d108aac9e5c": ["Snooze idle threads in ", ["project"]],
-  "a8aec96667dbe8be": ["Snooze idle threads in ", { "i": 1, "v": "v" }]
+  "a8aec96667dbe8be": ["Snooze idle threads in ", { "i": 1, "v": "v" }],
+  "740055580665b71e": "Could not save the editor SSH host",
+  "c5e51a1f42b3784d": "Editor SSH host",
+  "8b0472cba2a01803": "Editors open this environment's files over SSH from this device. Enter an SSH config alias, a host, or user@host. Leave empty to choose automatically.",
+  "708ebd2d8f2b089c": ["Automatic: ", { "i": 1, "v": "v" }],
+  "c06b9cc80460217c": "Editor SSH host…"
 }
