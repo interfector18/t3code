@@ -8731,5 +8731,8 @@
   "090873a9148d7a14": "Verwende höchstens 48 Zeichen.",
   "e16b34af251301d1": "Ein anderes Design hat diesen Namen.",
   "b1735c6043d3add0": ["Gib eine Farbe ein, zum Beispiel ", ["example"], "."],
-  "3bc863e1b606f92e": "JSON einfügen"
+  "3bc863e1b606f92e": "JSON einfügen",
+  "2efc3a752cd1f1d3": [["count", "plural", { "one": [["count"], " project"], "other": [["count"], " projects"] }]],
+  "95777969dc4e701b": "Show threads from every project",
+  "e2e75fe12dd848ec": "selected projects"
 }
