@@ -9033,5 +9033,8 @@
   "090873a9148d7a14": "Не более 48 символов.",
   "e16b34af251301d1": "Это название уже занято другой темой.",
   "b1735c6043d3add0": ["Введите цвет, например ", ["example"], "."],
-  "3bc863e1b606f92e": "Вставить JSON"
+  "3bc863e1b606f92e": "Вставить JSON",
+  "2efc3a752cd1f1d3": [["count", "plural", { "one": [["count"], " project"], "other": [["count"], " projects"] }]],
+  "95777969dc4e701b": "Show threads from every project",
+  "e2e75fe12dd848ec": "selected projects"
 }

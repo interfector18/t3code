@@ -8587,5 +8587,8 @@
   "090873a9148d7a14": "48 文字以内で入力してください。",
   "e16b34af251301d1": "同じ名前のテーマがすでにあります。",
   "b1735c6043d3add0": ["色を入力してください (例: ", ["example"], ")。"],
-  "3bc863e1b606f92e": "JSON を貼り付け"
+  "3bc863e1b606f92e": "JSON を貼り付け",
+  "2efc3a752cd1f1d3": [["count", "plural", { "one": [["count"], " project"], "other": [["count"], " projects"] }]],
+  "95777969dc4e701b": "Show threads from every project",
+  "e2e75fe12dd848ec": "selected projects"
 }
