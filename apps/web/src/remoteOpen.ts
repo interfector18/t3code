@@ -5,10 +5,17 @@ import {
 } from "@t3tools/client-runtime/connection";
 import {
   REMOTE_CAPABLE_EDITOR_IDS,
+  type DesktopDiscoveredSshHost,
   type EditorId,
   type EnvironmentId,
   type RemoteOpenTarget,
 } from "@t3tools/contracts";
+import {
+  isLocalLoopbackHost,
+  isPrivateNetworkHost,
+  isSharedAddressSpaceHost,
+} from "@t3tools/shared/hostClassification";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
 import { Atom } from "effect/reactivity";
@@ -18,11 +25,14 @@ import { browserClientOs, type BrowserIdentity } from "~/connection/clientMetada
 import { isDesktopLocalConnectionTarget } from "~/connection/desktopLocal";
 import { isLoopbackHostname } from "~/environments/primary/target";
 import { useLocalStorage } from "~/hooks/useLocalStorage";
+import { useClientSettings } from "~/hooks/useSettings";
+import { desktopSshHostsStateAtom } from "~/state/desktopSshHosts";
 import { environmentPresentations } from "~/state/presentation";
 import { hostEnvironmentIdAtom } from "~/state/primaryEnvironment";
+import { environmentSession } from "~/state/session";
 
 export interface RemoteOpenHost {
-  readonly kind: "ssh-alias" | RemoteOpenTarget["kind"];
+  readonly kind: "ssh-alias" | "connection" | RemoteOpenTarget["kind"];
   readonly host: string;
   readonly username?: string;
 }
@@ -71,6 +81,10 @@ export function resolveRemoteOpenState(input: {
   readonly remoteOpenTargets: ReadonlyArray<RemoteOpenTarget> | undefined;
   readonly isDesktopRenderer: boolean;
   readonly hostEnvironmentId: string | null;
+  /** Where this client currently reaches the server over HTTP, if directly. */
+  readonly connectionHttpBaseUrl?: string | null;
+  /** This device's ssh config hosts; desktop only. */
+  readonly sshConfigHosts?: ReadonlyArray<DesktopDiscoveredSshHost>;
 }): RemoteOpenState {
   const { target } = input;
   if (target === null || target.environmentId === input.hostEnvironmentId) {
@@ -105,11 +119,72 @@ export function resolveRemoteOpenState(input: {
       },
     };
   }
+  const connectionHost = sshReachableHostname(input.connectionHttpBaseUrl ?? null);
+  const advertisedHosts = (input.remoteOpenTargets ?? []).flatMap((advertised) =>
+    advertised.kind === "mdns"
+      ? [advertised.host, advertised.host.replace(/\.local$/iu, "")]
+      : [advertised.host],
+  );
+  const configAlias = matchSshConfigAlias(input.sshConfigHosts ?? [], [
+    ...(connectionHost === null ? [] : [connectionHost]),
+    ...advertisedHosts,
+  ]);
+  if (configAlias !== null) {
+    return { mode: "remote-links", host: { kind: "ssh-alias", host: configAlias } };
+  }
   const advertised = input.remoteOpenTargets?.[0];
+  // The address this client already reaches the server at; an advertised Tailscale or
+  // mDNS name may not resolve from here.
+  if (connectionHost !== null) {
+    return {
+      mode: "remote-links",
+      host: {
+        kind: "connection",
+        host: connectionHost,
+        ...(advertised?.username === undefined ? {} : { username: advertised.username }),
+      },
+    };
+  }
   if (advertised !== undefined) {
     return { mode: "remote-links", host: advertised };
   }
   return REMOTE_UNAVAILABLE;
+}
+
+function sshReachableHostname(httpBaseUrl: string | null): string | null {
+  if (httpBaseUrl === null) return null;
+  const hostname = parseHostname(httpBaseUrl);
+  // IPv6 literals and loopback forwards (SSH tunnels, proxies) are not SSH destinations.
+  if (hostname === null || hostname.includes(":") || hostname.startsWith("[")) return null;
+  if (isLocalLoopbackHost(hostname)) return null;
+  return isPrivateNetworkHost(hostname) || isSharedAddressSpaceHost(hostname) ? hostname : null;
+}
+
+/** The first ssh config alias whose name or HostName is one of `names`, tried in order. */
+export function matchSshConfigAlias(
+  hosts: ReadonlyArray<DesktopDiscoveredSshHost>,
+  names: ReadonlyArray<string>,
+): string | null {
+  const configured = hosts.filter((host) => host.source === "ssh-config");
+  for (const name of names) {
+    const wanted = name.toLowerCase();
+    const match = configured.find(
+      (host) => host.hostname.toLowerCase() === wanted || host.alias.toLowerCase() === wanted,
+    );
+    if (match !== undefined) return match.alias;
+  }
+  return null;
+}
+
+/** A manual host entry, `host` or `user@host`. */
+export function parseRemoteOpenOverride(value: string): RemoteOpenHost | null {
+  const trimmed = value.trim();
+  if (trimmed.length === 0) return null;
+  const userSeparator = trimmed.lastIndexOf("@");
+  const host = userSeparator === -1 ? trimmed : trimmed.slice(userSeparator + 1);
+  const username = userSeparator === -1 ? "" : trimmed.slice(0, userSeparator);
+  if (host.length === 0) return null;
+  return { kind: "ssh-alias", host, ...(username.length === 0 ? {} : { username }) };
 }
 
 function remoteOpenStatesEqual(previous: RemoteOpenState, next: RemoteOpenState): boolean {
@@ -130,13 +205,25 @@ const remoteOpenResolutionAtom = Atom.family((environmentId: EnvironmentId) =>
     if (entry === null) {
       return UNRESOLVED_REMOTE_OPEN;
     }
+    const prepared = Option.getOrNull(
+      get(environmentSession.preparedConnectionValueAtom(environmentId)),
+    );
+    const directTarget =
+      prepared !== null &&
+      (prepared.target._tag === "PrimaryConnectionTarget" ||
+        prepared.target._tag === "BearerConnectionTarget");
+    const isDesktopRenderer = window.desktopBridge !== undefined;
     const next: RemoteOpenResolution = {
       state: resolveRemoteOpenState({
         target: entry.target,
         routes: connectionRoutes(entry),
         remoteOpenTargets: presentation?.serverConfig?.remoteOpenTargets,
-        isDesktopRenderer: window.desktopBridge !== undefined,
+        isDesktopRenderer,
         hostEnvironmentId: get(hostEnvironmentIdAtom),
+        connectionHttpBaseUrl: directTarget ? prepared.httpBaseUrl : null,
+        sshConfigHosts: isDesktopRenderer
+          ? AsyncResult.getOrElse(get(desktopSshHostsStateAtom), () => [])
+          : [],
       }),
       isResolved: true,
     };
@@ -151,10 +238,25 @@ const remoteOpenResolutionAtom = Atom.family((environmentId: EnvironmentId) =>
 
 const UNRESOLVED_REMOTE_OPEN_ATOM = Atom.make(UNRESOLVED_REMOTE_OPEN);
 
-export function useRemoteOpenResolution(environmentId: EnvironmentId | null): RemoteOpenResolution {
+/** The host chosen without this device's manual override. */
+export function useAutomaticRemoteOpenResolution(
+  environmentId: EnvironmentId | null,
+): RemoteOpenResolution {
   return useAtomValue(
     environmentId === null ? UNRESOLVED_REMOTE_OPEN_ATOM : remoteOpenResolutionAtom(environmentId),
   );
+}
+
+export function useRemoteOpenResolution(environmentId: EnvironmentId | null): RemoteOpenResolution {
+  const automatic = useAutomaticRemoteOpenResolution(environmentId);
+  const override = useClientSettings((settings) =>
+    environmentId === null ? undefined : settings.editorSshHosts[environmentId],
+  );
+  const host = override === undefined ? null : parseRemoteOpenOverride(override);
+  if (host === null || !automatic.isResolved || automatic.state.mode === "local-exec") {
+    return automatic;
+  }
+  return { isResolved: true, state: { mode: "remote-links", host } };
 }
 
 export function useRemoteOpenState(environmentId: EnvironmentId | null): RemoteOpenState {
