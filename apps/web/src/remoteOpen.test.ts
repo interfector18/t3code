@@ -8,7 +8,11 @@ import { buildRemoteOpenUrl, EnvironmentId } from "@t3tools/contracts";
 import * as Option from "effect/Option";
 import { describe, expect, it } from "vite-plus/test";
 
-import { remoteFallbackEditors, resolveRemoteOpenState } from "./remoteOpen";
+import {
+  parseRemoteOpenOverride,
+  remoteFallbackEditors,
+  resolveRemoteOpenState,
+} from "./remoteOpen";
 
 const environmentId = EnvironmentId.make("environment-1");
 
@@ -128,6 +132,71 @@ describe("resolveRemoteOpenState", () => {
         }),
       ).toEqual({ mode: "remote-unavailable" });
     }
+  });
+
+  const lanInput = {
+    target: primaryTarget("http://10.42.10.192:3773"),
+    routes: [],
+    isDesktopRenderer: false,
+    remoteOpenTargets: [
+      { kind: "tailscale", host: "scar.tail1234.ts.net", username: "deus" },
+      { kind: "mdns", host: "Scar-17.local", username: "deus" },
+    ],
+    hostEnvironmentId: null,
+    connectionHttpBaseUrl: "http://10.42.10.192:3773",
+  } as const;
+  const sshConfigHost = (alias: string, hostname: string) =>
+    ({ alias, hostname, username: null, port: null, source: "ssh-config" }) as const;
+
+  it("opens over the address this client reaches the server at before advertised names", () => {
+    expect(resolveRemoteOpenState(lanInput)).toEqual({
+      mode: "remote-links",
+      host: { kind: "connection", host: "10.42.10.192", username: "deus" },
+    });
+  });
+
+  it("prefers an ssh config alias for the connection address or the server's hostname", () => {
+    expect(
+      resolveRemoteOpenState({
+        ...lanInput,
+        sshConfigHosts: [
+          sshConfigHost("scar-vpn", "192.168.192.4"),
+          sshConfigHost("scar", "10.42.10.192"),
+        ],
+      }),
+    ).toEqual({ mode: "remote-links", host: { kind: "ssh-alias", host: "scar" } });
+    expect(
+      resolveRemoteOpenState({
+        ...lanInput,
+        sshConfigHosts: [sshConfigHost("scar-17", "scar-17")],
+      }),
+    ).toEqual({ mode: "remote-links", host: { kind: "ssh-alias", host: "scar-17" } });
+  });
+
+  it("does not ssh to a loopback or relay connection address", () => {
+    expect(
+      resolveRemoteOpenState({
+        ...lanInput,
+        target: new RelayConnectionTarget({ environmentId, label: "sol" }),
+        connectionHttpBaseUrl: "http://127.0.0.1:41000",
+      }),
+    ).toEqual({
+      mode: "remote-links",
+      host: { kind: "tailscale", host: "scar.tail1234.ts.net", username: "deus" },
+    });
+  });
+});
+
+describe("parseRemoteOpenOverride", () => {
+  it("reads an alias or user@host and rejects an empty host", () => {
+    expect(parseRemoteOpenOverride(" scar ")).toEqual({ kind: "ssh-alias", host: "scar" });
+    expect(parseRemoteOpenOverride("deus@10.42.10.192")).toEqual({
+      kind: "ssh-alias",
+      host: "10.42.10.192",
+      username: "deus",
+    });
+    expect(parseRemoteOpenOverride("deus@")).toBeNull();
+    expect(parseRemoteOpenOverride("  ")).toBeNull();
   });
 });
 
